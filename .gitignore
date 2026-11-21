@@ -1,0 +1,14 @@
+# Node / Tauri CLI
+node_modules/
+
+# Rust / Tauri build output
+app/src-tauri/target/
+app/src-tauri/gen/
+target/
+
+# Editors / OS
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db

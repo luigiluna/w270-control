@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>W270 Control</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <img src="icon.svg" alt="" class="brand-icon">
+      <div>
+        <div class="brand-name">W270 Control</div>
+        <div class="brand-sub" data-i18n="app.tagline">Open configurator for PXN and Lite Star wheels</div>
+      </div>
+    </div>
+    <div class="top-actions">
+      <div class="lang" id="lang-switch" role="group" data-i18n-aria-label="lang.group" aria-label="Language"></div>
+      <div class="conn" id="conn" role="status">
+        <span class="dot" id="conn-dot" aria-hidden="true"></span>
+        <div class="conn-text">
+          <div class="conn-name" id="conn-name">Not connected</div>
+          <div class="muted small" id="conn-meta">No wheel</div>
+        </div>
+        <button type="button" class="btn ghost small-btn" id="btn-disconnect" data-i18n="conn.disconnect" hidden>Disconnect</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ============ CONNECT ============ -->
+  <main id="view-connect" class="connect">
+    <section class="card connect-card" aria-labelledby="connect-title">
+      <svg class="hero-wheel" viewBox="0 0 200 200" aria-hidden="true">
+        <circle cx="100" cy="104" r="70" />
+        <path d="M32 92 Q100 74 168 92" />
+        <path d="M100 120 L100 172" />
+        <circle cx="100" cy="104" r="18" class="fill" />
+      </svg>
+      <h1 id="connect-title" data-i18n="connect.title">Connect your wheel</h1>
+      <p class="muted lead" data-i18n="connect.lead">Make sure your computer's Bluetooth is on and close the phone app first. The wheel accepts only one connection at a time.</p>
+      <button type="button" class="btn primary big" id="btn-scan"><span class="spinner" aria-hidden="true"></span><span data-i18n="connect.scan">Search for wheel</span></button>
+      <div id="scan-status" class="muted small scan-status" role="status" aria-live="polite"></div>
+      <ul id="found" class="found" data-i18n-aria-label="connect.devices" aria-label="Wheels found"></ul>
+    </section>
+  </main>
+
+  <!-- ============ APP ============ -->
+  <main id="view-app" hidden>
+    <nav class="tabs" role="tablist" data-i18n-aria-label="tabs.label" aria-label="Sections">
+      <button type="button" class="tab active" role="tab" id="tabbtn-settings" aria-controls="tab-settings" aria-selected="true" data-tab="settings" data-i18n="tabs.settings">Settings</button>
+      <button type="button" class="tab" role="tab" id="tabbtn-presets" aria-controls="tab-presets" aria-selected="false" tabindex="-1" data-tab="presets" data-i18n="tabs.presets">Profiles</button>
+      <button type="button" class="tab" role="tab" id="tabbtn-pedals" aria-controls="tab-pedals" aria-selected="false" tabindex="-1" data-tab="pedals" data-i18n="tabs.pedals">Pedals</button>
+      <button type="button" class="tab" role="tab" id="tabbtn-live" aria-controls="tab-live" aria-selected="false" tabindex="-1" data-tab="live" data-i18n="tabs.live">Live test</button>
+    </nav>
+
+    <!-- Settings -->
+    <section class="tabpane active" id="tab-settings" role="tabpanel" aria-labelledby="tabbtn-settings" tabindex="0">
+      <div class="grid-settings">
+        <div class="card rotation" id="card-rotation">
+          <div class="card-head">
+            <div>
+              <h2 data-i18n="rot.title">Rotation</h2>
+              <p class="card-desc" id="rot-desc" data-i18n="rot.desc">Lock-to-lock range. Use the same value you set in the game.</p>
+            </div>
+            <span class="sync" aria-hidden="true"><span class="spinner"></span><span data-i18n="common.saving">Saving…</span></span>
+          </div>
+          <div class="gauge-wrap">
+            <svg class="gauge" viewBox="0 0 240 200" aria-hidden="true">
+              <path class="gauge-track" d="M40 170 A100 100 0 1 1 200 170" />
+              <path class="gauge-fill" id="gauge-fill" d="M40 170 A100 100 0 1 1 200 170" />
+            </svg>
+            <div class="gauge-value" aria-hidden="true"><span id="angle-value">—</span><small>°</small></div>
+          </div>
+          <input type="range" id="angle" min="90" max="1080" step="10" data-i18n-aria-label="rot.slider" aria-label="Rotation in degrees" aria-describedby="rot-desc">
+          <div class="scale" aria-hidden="true"><span>90°</span><span>1080°</span></div>
+          <div class="chips" id="angle-chips" role="group" data-i18n-aria-label="rot.presets" aria-label="Common rotations">
+            <button type="button" data-v="270" aria-pressed="false">270°</button><button type="button" data-v="360" aria-pressed="false">360°</button><button type="button" data-v="540" aria-pressed="false">540°</button>
+            <button type="button" data-v="900" aria-pressed="false">900°</button><button type="button" data-v="1080" aria-pressed="false">1080°</button>
+          </div>
+        </div>
+
+        <div class="col">
+          <div class="card" id="card-ffb">
+            <div class="card-head">
+              <div>
+                <h2 data-i18n="ffb.title">Force feedback</h2>
+                <p class="card-desc" id="ffb-desc" data-i18n="ffb.desc">Overall limit on how much force the game can ask from the motor.</p>
+              </div>
+              <span class="sync" aria-hidden="true"><span class="spinner"></span><span data-i18n="common.saving">Saving…</span></span>
+            </div>
+            <div class="slider-row big">
+              <input type="range" id="ffb" min="0" max="100" step="1" data-i18n-aria-label="ffb.slider" aria-label="Force feedback strength" aria-describedby="ffb-desc">
+              <output id="ffb-out" for="ffb">—</output>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="reverse" role="switch">
+              <span class="track" aria-hidden="true"><span class="thumb"></span></span>
+              <span data-i18n="ffb.reverse">Reverse force direction</span>
+            </label>
+          </div>
+
+          <div class="card" id="card-forces">
+            <div class="card-head">
+              <div>
+                <h2 data-i18n="fx.title">Game effects</h2>
+                <p class="card-desc" data-i18n="fx.desc">How strongly the wheel plays each type of effect the game sends.</p>
+              </div>
+              <span class="sync" aria-hidden="true"><span class="spinner"></span><span data-i18n="common.saving">Saving…</span></span>
+            </div>
+            <div class="forces">
+              <div class="force"><div class="force-label"><label for="spring" data-i18n="fx.spring">Spring</label><span class="muted small" id="spring-desc" data-i18n="fx.spring.desc">Pulls the wheel back to center</span></div>
+                <div class="slider-row"><input type="range" id="spring" min="0" max="100" aria-describedby="spring-desc"><output id="spring-out" for="spring">—</output></div></div>
+              <div class="force"><div class="force-label"><label for="damper" data-i18n="fx.damper">Damper</label><span class="muted small" id="damper-desc" data-i18n="fx.damper.desc">Resistance that grows with turning speed</span></div>
+                <div class="slider-row"><input type="range" id="damper" min="0" max="100" aria-describedby="damper-desc"><output id="damper-out" for="damper">—</output></div></div>
+              <div class="force"><div class="force-label"><label for="friction" data-i18n="fx.friction">Friction</label><span class="muted small" id="friction-desc" data-i18n="fx.friction.desc">Steady resistance to turning</span></div>
+                <div class="slider-row"><input type="range" id="friction" min="0" max="100" aria-describedby="friction-desc"><output id="friction-out" for="friction">—</output></div></div>
+              <div class="force"><div class="force-label"><label for="inertia" data-i18n="fx.inertia">Inertia</label><span class="muted small" id="inertia-desc" data-i18n="fx.inertia.desc">Simulated rim weight</span></div>
+                <div class="slider-row"><input type="range" id="inertia" min="0" max="100" aria-describedby="inertia-desc"><output id="inertia-out" for="inertia">—</output></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="footer-actions">
+        <button type="button" class="btn" id="btn-save-custom" data-i18n="settings.save">Save as profile…</button>
+        <button type="button" class="btn danger-ghost" id="btn-reset"><span class="spinner" aria-hidden="true"></span><span data-i18n="settings.reset">Restore factory defaults</span></button>
+      </div>
+    </section>
+
+    <!-- Profiles -->
+    <section class="tabpane" id="tab-presets" role="tabpanel" aria-labelledby="tabbtn-presets" tabindex="0">
+      <div class="section-head">
+        <h2 data-i18n="presets.mine">My profiles</h2>
+      </div>
+      <div class="preset-grid" id="custom-grid"></div>
+      <div class="section-head">
+        <h2 data-i18n="presets.official">Official profiles</h2>
+        <span class="badge" id="preset-source"></span>
+      </div>
+      <div class="preset-grid" id="preset-grid"></div>
+    </section>
+
+    <!-- Pedals -->
+    <section class="tabpane" id="tab-pedals" role="tabpanel" aria-labelledby="tabbtn-pedals" tabindex="0">
+      <p class="muted lead-left" data-i18n="pedals.lead">Drag the points to shape each pedal's response.</p>
+      <div class="pedal-grid" id="pedal-grid"></div>
+    </section>
+
+    <!-- Live test -->
+    <section class="tabpane" id="tab-live" role="tabpanel" aria-labelledby="tabbtn-live" tabindex="0">
+      <div class="live-grid">
+        <div class="card live-wheel">
+          <svg viewBox="0 0 200 200" id="live-wheel-svg" aria-hidden="true">
+            <g id="live-wheel-rot">
+              <circle cx="100" cy="100" r="78" />
+              <path d="M24 90 Q100 70 176 90" />
+              <path d="M100 118 L100 176" />
+              <circle cx="100" cy="100" r="18" class="fill" />
+              <rect x="95" y="16" width="10" height="16" rx="3" class="mark" />
+            </g>
+          </svg>
+          <div class="live-angle" id="live-angle" data-i18n="live.waiting">Waiting for data…</div>
+        </div>
+        <div class="card">
+          <h2 data-i18n="live.pedals">Pedals</h2>
+          <div class="bars">
+            <div class="bar"><div class="bar-fill" id="bar-clutch"></div><span data-i18n="pedal.clutch">Clutch</span></div>
+            <div class="bar"><div class="bar-fill brake" id="bar-brake"></div><span data-i18n="pedal.brake">Brake</span></div>
+            <div class="bar"><div class="bar-fill gas" id="bar-throttle"></div><span data-i18n="pedal.throttle">Throttle</span></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head tight">
+            <h2 data-i18n="live.shifter">Shifter</h2>
+            <span class="gear-readout"><span class="muted small" data-i18n="live.gear">Gear</span> <b id="gear-now">N</b></span>
+          </div>
+          <svg viewBox="0 0 160 120" class="shifter" id="shifter" aria-hidden="true">
+            <path d="M20 20 V100 M60 20 V100 M100 20 V100 M140 20 V100 M20 60 H140" />
+            <g id="gears"></g>
+          </svg>
+        </div>
+        <div class="card span2">
+          <h2 data-i18n="live.buttons">Buttons</h2>
+          <div class="buttons" id="live-buttons" aria-hidden="true"></div>
+        </div>
+      </div>
+      <p class="muted small note" data-i18n="live.note">Test mode stays on only while this tab is open.</p>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <dialog id="dlg" aria-labelledby="dlg-title" aria-describedby="dlg-body">
+    <form method="dialog">
+      <h3 id="dlg-title"></h3>
+      <p id="dlg-body" class="muted"></p>
+      <input id="dlg-input" type="text" maxlength="40" autocomplete="off" hidden>
+      <menu>
+        <!-- OK comes first in the DOM so Enter in the text field submits it; CSS shows it on the right -->
+        <button value="ok" class="btn primary" id="dlg-ok">OK</button>
+        <button value="cancel" class="btn ghost" id="dlg-cancel" formnovalidate data-i18n="common.cancel">Cancel</button>
+      </menu>
+    </form>
+  </dialog>
+
+  <script src="i18n.js"></script>
+  <script src="main.js"></script>
+</body>
+</html>

@@ -1,0 +1,82 @@
+name: Release
+
+# Builds the desktop app for Linux and Windows when a version tag is pushed (e.g. v0.1.0)
+# and attaches everything to a *draft* GitHub Release, to be reviewed and published by hand.
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: ubuntu-22.04
+          - platform: windows-latest
+    runs-on: ${{ matrix.platform }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Linux dependencies
+        if: matrix.platform == 'ubuntu-22.04'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf \
+            libdbus-1-dev libxdo-dev pkg-config build-essential file
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: app/src-tauri -> target
+
+      - name: Install frontend tooling (Tauri CLI)
+        working-directory: app
+        run: npm ci
+
+      - name: Run tests
+        working-directory: app/src-tauri
+        run: cargo test --locked
+
+      - uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          projectPath: app
+          tagName: ${{ github.ref_name }}
+          releaseName: "W270 Control ${{ github.ref_name }}"
+          releaseBody: |
+            Instaladores do W270 Control para Linux (.deb, .rpm, .AppImage) e Windows (.msi, .exe).
+
+            **Linux / force feedback:** baixe `install.sh` e `99-pcyes-w270.rules` e rode
+            `bash install.sh` (veja docs/linux-ffb.md). O app em si não é necessário para o FFB.
+          releaseDraft: true
+          prerelease: false
+
+  linux-extras:
+    # Attach the udev helper to the same draft release created above.
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/')
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Upload install.sh and udev rule
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          chmod +x linux/install.sh
+          gh release upload "${GITHUB_REF_NAME}" linux/install.sh linux/99-pcyes-w270.rules \
+            --repo "${GITHUB_REPOSITORY}" --clobber

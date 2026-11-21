@@ -1,0 +1,28 @@
+[package]
+name = "w270-control"
+version = "0.1.0"
+description = "Open-source configurator for the PCYES W270 (Lite Star FFB WHEEL) racing wheel"
+edition = "2021"
+license = "GPL-3.0-or-later"
+
+[lib]
+name = "w270_control_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+btleplug = "0.11"
+tokio = { version = "1", features = ["sync", "time", "macros", "rt-multi-thread"] }
+futures = "0.3"
+uuid = "1"
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
+
+[profile.release]
+lto = true
+codegen-units = 1
+strip = true

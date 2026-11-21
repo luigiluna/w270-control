@@ -1,0 +1,4 @@
+# PCYES W270 (11ff:2360): bind to hid-universal-pidff with HID_PIDFF_QUIRK_PERIODIC_SINE_ONLY (0x10)
+# until the device ID lands in the upstream kernel. Remove this file to undo.
+ACTION=="bind", SUBSYSTEM=="hid", ENV{HID_ID}=="0003:000011FF:00002360", DRIVER=="hid-generic", \
+  RUN+="/bin/sh -c 'modprobe hid-universal-pidff; echo 0003 11FF 2360 10 > /sys/bus/hid/drivers/hid-universal-pidff/new_id 2>/dev/null; echo %k > /sys/bus/hid/drivers/hid-generic/unbind; echo %k > /sys/bus/hid/drivers/hid-universal-pidff/bind'"

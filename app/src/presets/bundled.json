@@ -1,0 +1,212 @@
+[
+ {
+  "id": "900058558400573440",
+  "name": "F1 2020",
+  "image": "presets/img/900058558400573440.jpg",
+  "settings": {
+   "angle": 360,
+   "ffb": 100,
+   "reverse": false,
+   "spring": 50,
+   "damper": 50,
+   "friction": 70,
+   "inertia": 50
+  }
+ },
+ {
+  "id": "900058542554492928",
+  "name": "F1 2021",
+  "image": "presets/img/900058542554492928.jpg",
+  "settings": {
+   "angle": 360,
+   "ffb": 100,
+   "reverse": false,
+   "spring": 50,
+   "damper": 50,
+   "friction": 70,
+   "inertia": 50
+  }
+ },
+ {
+  "id": "900058501802635264",
+  "name": "F1 2022",
+  "image": "presets/img/900058501802635264.jpg",
+  "settings": {
+   "angle": 360,
+   "ffb": 100,
+   "reverse": false,
+   "spring": 50,
+   "damper": 60,
+   "friction": 70,
+   "inertia": 60
+  }
+ },
+ {
+  "id": "900058441949917184",
+  "name": "F1 2023",
+  "image": "presets/img/900058441949917184.jpg",
+  "settings": {
+   "angle": 360,
+   "ffb": 100,
+   "reverse": false,
+   "spring": 50,
+   "damper": 60,
+   "friction": 70,
+   "inertia": 60
+  }
+ },
+ {
+  "id": "900058355824078848",
+  "name": "Forza Horizon 5",
+  "image": "presets/img/900058355824078848.jpg",
+  "settings": {
+   "angle": 900,
+   "ffb": 100,
+   "reverse": false,
+   "spring": 60,
+   "damper": 70,
+   "friction": 80,
+   "inertia": 70
+  }
+ },
+ {
+  "id": "900058287817633792",
+  "name": "rFactor2",
+  "image": "presets/img/900058287817633792.jpg",
+  "settings": {
+   "angle": 900,
+   "ffb": 100,
+   "reverse": false,
+   "spring": 60,
+   "damper": 80,
+   "friction": 80,
+   "inertia": 50
+  }
+ },
+ {
+  "id": "900058207073087488",
+  "name": "WRC Generations",
+  "image": "presets/img/900058207073087488.jpg",
+  "settings": {
+   "angle": 460,
+   "ffb": 100,
+   "reverse": false,
+   "spring": 40,
+   "damper": 30,
+   "friction": 60,
+   "inertia": 40
+  }
+ },
+ {
+  "id": "900058061593653248",
+  "name": "WRC8",
+  "image": "presets/img/900058061593653248.jpg",
+  "settings": {
+   "angle": 460,
+   "ffb": 100,
+   "reverse": false,
+   "spring": 50,
+   "damper": 30,
+   "friction": 20,
+   "inertia": 30
+  }
+ },
+ {
+  "id": "900057985093742592",
+  "name": "WRC9",
+  "image": "presets/img/900057985093742592.jpg",
+  "settings": {
+   "angle": 460,
+   "ffb": 100,
+   "reverse": false,
+   "spring": 50,
+   "damper": 20,
+   "friction": 40,
+   "inertia": 40
+  }
+ },
+ {
+  "id": "900057897432788992",
+  "name": "WRC10",
+  "image": "presets/img/900057897432788992.jpg",
+  "settings": {
+   "angle": 460,
+   "ffb": 100,
+   "reverse": false,
+   "spring": 60,
+   "damper": 30,
+   "friction": 20,
+   "inertia": 30
+  }
+ },
+ {
+  "id": "900057832572071936",
+  "name": "WRC10（PS4）",
+  "image": "presets/img/900057832572071936.jpg",
+  "settings": {
+   "angle": 460,
+   "ffb": 100,
+   "reverse": false,
+   "spring": 0,
+   "damper": 0,
+   "friction": 0,
+   "inertia": 50
+  }
+ },
+ {
+  "id": "900057600719335424",
+  "name": "Euro Truck Simulator 2",
+  "image": "presets/img/900057600719335424.jpg",
+  "settings": {
+   "angle": 900,
+   "ffb": 100,
+   "reverse": false,
+   "spring": 30,
+   "damper": 80,
+   "friction": 80,
+   "inertia": 80
+  }
+ },
+ {
+  "id": "900057436952735744",
+  "name": "Assetto Corsa Competizione",
+  "image": "presets/img/900057436952735744.jpg",
+  "settings": {
+   "angle": 900,
+   "ffb": 100,
+   "reverse": false,
+   "spring": 80,
+   "damper": 80,
+   "friction": 70,
+   "inertia": 60
+  }
+ },
+ {
+  "id": "900057290084986880",
+  "name": "Assetto Corsa",
+  "image": "presets/img/900057290084986880.jpg",
+  "settings": {
+   "angle": 900,
+   "ffb": 100,
+   "reverse": false,
+   "spring": 50,
+   "damper": 80,
+   "friction": 50,
+   "inertia": 50
+  }
+ },
+ {
+  "id": "900057097830674432",
+  "name": "GT7(PS4)",
+  "image": "presets/img/900057097830674432.jpg",
+  "settings": {
+   "angle": 900,
+   "ffb": 100,
+   "reverse": false,
+   "spring": 0,
+   "damper": 30,
+   "friction": 80,
+   "inertia": 80
+  }
+ }
+]

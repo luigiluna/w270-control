@@ -1,0 +1,627 @@
+# device 0:0
+# 0x05, 0x01,                    // Usage Page (Generic Desktop)        0
+# 0x09, 0x04,                    // Usage (Joystick)                    2
+# 0xa1, 0x01,                    // Collection (Application)            4
+# 0x85, 0x01,                    //  Report ID (1)                      6
+# 0x09, 0x01,                    //  Usage (Pointer)                    8
+# 0xa1, 0x00,                    //  Collection (Physical)              10
+# 0x09, 0x30,                    //   Usage (X)                         12
+# 0x16, 0x01, 0x80,              //   Logical Minimum (-32767)          14
+# 0x26, 0xff, 0x7f,              //   Logical Maximum (32767)           17
+# 0x35, 0x00,                    //   Physical Minimum (0)              20
+# 0x47, 0xff, 0xff, 0x00, 0x00,  //   Physical Maximum (65535)          22
+# 0x75, 0x10,                    //   Report Size (16)                  27
+# 0x95, 0x01,                    //   Report Count (1)                  29
+# 0x81, 0x02,                    //   Input (Data,Var,Abs)              31
+# 0x09, 0x31,                    //   Usage (Y)                         33
+# 0x16, 0x01, 0x80,              //   Logical Minimum (-32767)          35
+# 0x26, 0xff, 0x7f,              //   Logical Maximum (32767)           38
+# 0x46, 0xff, 0xff,              //   Physical Maximum (65535)          41
+# 0x75, 0x10,                    //   Report Size (16)                  44
+# 0x95, 0x01,                    //   Report Count (1)                  46
+# 0x81, 0x02,                    //   Input (Data,Var,Abs)              48
+# 0xc0,                          //  End Collection                     50
+# 0x09, 0x32,                    //  Usage (Z)                          51
+# 0x09, 0x33,                    //  Usage (Rx)                         53
+# 0x09, 0x34,                    //  Usage (Ry)                         55
+# 0x09, 0x35,                    //  Usage (Rz)                         57
+# 0x09, 0x36,                    //  Usage (Slider)                     59
+# 0x15, 0x00,                    //  Logical Minimum (0)                61
+# 0x27, 0xff, 0xff, 0x00, 0x00,  //  Logical Maximum (65535)            63
+# 0x47, 0xff, 0xff, 0x00, 0x00,  //  Physical Maximum (65535)           68
+# 0x75, 0x10,                    //  Report Size (16)                   73
+# 0x95, 0x05,                    //  Report Count (5)                   75
+# 0x81, 0x02,                    //  Input (Data,Var,Abs)               77
+# 0x09, 0x39,                    //  Usage (Hat switch)                 79
+# 0x15, 0x01,                    //  Logical Minimum (1)                81
+# 0x25, 0x08,                    //  Logical Maximum (8)                83
+# 0x35, 0x00,                    //  Physical Minimum (0)               85
+# 0x46, 0x3b, 0x01,              //  Physical Maximum (315)             87
+# 0x66, 0x14, 0x00,              //  Unit (EnglishRotation: deg)        90
+# 0x75, 0x08,                    //  Report Size (8)                    93
+# 0x95, 0x01,                    //  Report Count (1)                   95
+# 0x81, 0x02,                    //  Input (Data,Var,Abs)               97
+# 0x45, 0x00,                    //  Physical Maximum (0)               99
+# 0x66, 0x00, 0x00,              //  Unit (None)                        101
+# 0x05, 0x09,                    //  Usage Page (Button)                104
+# 0x19, 0x01,                    //  Usage Minimum (1)                  106
+# 0x29, 0x18,                    //  Usage Maximum (24)                 108
+# 0x15, 0x00,                    //  Logical Minimum (0)                110
+# 0x25, 0x01,                    //  Logical Maximum (1)                112
+# 0x45, 0x01,                    //  Physical Maximum (1)               114
+# 0x75, 0x01,                    //  Report Size (1)                    116
+# 0x95, 0x18,                    //  Report Count (24)                  118
+# 0x81, 0x02,                    //  Input (Data,Var,Abs)               120
+# 0x95, 0x10,                    //  Report Count (16)                  122
+# 0x81, 0x03,                    //  Input (Cnst,Var,Abs)               124
+# 0x05, 0x0f,                    //  Usage Page (Vendor Usage Page 0x0f) 126
+# 0x09, 0x92,                    //  Usage (Vendor Usage 0x92)          128
+# 0xa1, 0x02,                    //  Collection (Logical)               130
+# 0x85, 0x02,                    //   Report ID (2)                     132
+# 0x09, 0x9f,                    //   Usage (Vendor Usage 0x9f)         134
+# 0x09, 0xa0,                    //   Usage (Vendor Usage 0xa0)         136
+# 0x09, 0xa4,                    //   Usage (Vendor Usage 0xa4)         138
+# 0x09, 0xa5,                    //   Usage (Vendor Usage 0xa5)         140
+# 0x09, 0xa6,                    //   Usage (Vendor Usage 0xa6)         142
+# 0x15, 0x00,                    //   Logical Minimum (0)               144
+# 0x25, 0x01,                    //   Logical Maximum (1)               146
+# 0x35, 0x00,                    //   Physical Minimum (0)              148
+# 0x45, 0x01,                    //   Physical Maximum (1)              150
+# 0x75, 0x01,                    //   Report Size (1)                   152
+# 0x95, 0x05,                    //   Report Count (5)                  154
+# 0x81, 0x02,                    //   Input (Data,Var,Abs)              156
+# 0x95, 0x03,                    //   Report Count (3)                  158
+# 0x81, 0x03,                    //   Input (Cnst,Var,Abs)              160
+# 0x09, 0x94,                    //   Usage (Vendor Usage 0x94)         162
+# 0x15, 0x00,                    //   Logical Minimum (0)               164
+# 0x25, 0x01,                    //   Logical Maximum (1)               166
+# 0x35, 0x00,                    //   Physical Minimum (0)              168
+# 0x45, 0x01,                    //   Physical Maximum (1)              170
+# 0x75, 0x01,                    //   Report Size (1)                   172
+# 0x95, 0x01,                    //   Report Count (1)                  174
+# 0x81, 0x02,                    //   Input (Data,Var,Abs)              176
+# 0x09, 0x22,                    //   Usage (Vendor Usage 0x22)         178
+# 0x15, 0x01,                    //   Logical Minimum (1)               180
+# 0x25, 0x0e,                    //   Logical Maximum (14)              182
+# 0x35, 0x01,                    //   Physical Minimum (1)              184
+# 0x45, 0x0e,                    //   Physical Maximum (14)             186
+# 0x75, 0x07,                    //   Report Size (7)                   188
+# 0x95, 0x01,                    //   Report Count (1)                  190
+# 0x81, 0x02,                    //   Input (Data,Var,Abs)              192
+# 0xc0,                          //  End Collection                     194
+# 0x09, 0x21,                    //  Usage (Vendor Usage 0x21)          195
+# 0xa1, 0x02,                    //  Collection (Logical)               197
+# 0x85, 0x01,                    //   Report ID (1)                     199
+# 0x09, 0x22,                    //   Usage (Vendor Usage 0x22)         201
+# 0x15, 0x01,                    //   Logical Minimum (1)               203
+# 0x25, 0x0e,                    //   Logical Maximum (14)              205
+# 0x35, 0x01,                    //   Physical Minimum (1)              207
+# 0x45, 0x0e,                    //   Physical Maximum (14)             209
+# 0x75, 0x08,                    //   Report Size (8)                   211
+# 0x95, 0x01,                    //   Report Count (1)                  213
+# 0x91, 0x02,                    //   Output (Data,Var,Abs)             215
+# 0x09, 0x25,                    //   Usage (Vendor Usage 0x25)         217
+# 0xa1, 0x02,                    //   Collection (Logical)              219
+# 0x09, 0x26,                    //    Usage (Vendor Usage 0x26)        221
+# 0x09, 0x27,                    //    Usage (Vendor Usage 0x27)        223
+# 0x09, 0x30,                    //    Usage (Vendor Usage 0x30)        225
+# 0x09, 0x31,                    //    Usage (Vendor Usage 0x31)        227
+# 0x09, 0x32,                    //    Usage (Vendor Usage 0x32)        229
+# 0x09, 0x33,                    //    Usage (Vendor Usage 0x33)        231
+# 0x09, 0x34,                    //    Usage (Vendor Usage 0x34)        233
+# 0x09, 0x40,                    //    Usage (Vendor Usage 0x40)        235
+# 0x09, 0x41,                    //    Usage (Vendor Usage 0x41)        237
+# 0x09, 0x42,                    //    Usage (Vendor Usage 0x42)        239
+# 0x09, 0x43,                    //    Usage (Vendor Usage 0x43)        241
+# 0x09, 0x28,                    //    Usage (Vendor Usage 0x28)        243
+# 0x09, 0x28,                    //    Usage (Vendor Usage 0x28)        245
+# 0x15, 0x01,                    //    Logical Minimum (1)              247
+# 0x25, 0x0c,                    //    Logical Maximum (12)             249
+# 0x35, 0x01,                    //    Physical Minimum (1)             251
+# 0x45, 0x0c,                    //    Physical Maximum (12)            253
+# 0x75, 0x08,                    //    Report Size (8)                  255
+# 0x95, 0x01,                    //    Report Count (1)                 257
+# 0x91, 0x00,                    //    Output (Data,Arr,Abs)            259
+# 0xc0,                          //   End Collection                    261
+# 0x09, 0x50,                    //   Usage (Vendor Usage 0x50)         262
+# 0x09, 0x54,                    //   Usage (Vendor Usage 0x54)         264
+# 0x09, 0x51,                    //   Usage (Vendor Usage 0x51)         266
+# 0x15, 0x00,                    //   Logical Minimum (0)               268
+# 0x26, 0xff, 0x7f,              //   Logical Maximum (32767)           270
+# 0x35, 0x00,                    //   Physical Minimum (0)              273
+# 0x46, 0xff, 0x7f,              //   Physical Maximum (32767)          275
+# 0x66, 0x03, 0x10,              //   Unit (EnglishLinear: s)           278
+# 0x55, 0xfd,                    //   Unit Exponent (237)               281
+# 0x75, 0x10,                    //   Report Size (16)                  283
+# 0x95, 0x03,                    //   Report Count (3)                  285
+# 0x91, 0x02,                    //   Output (Data,Var,Abs)             287
+# 0x55, 0x00,                    //   Unit Exponent (0)                 289
+# 0x66, 0x00, 0x00,              //   Unit (None)                       291
+# 0x09, 0x52,                    //   Usage (Vendor Usage 0x52)         294
+# 0x15, 0x00,                    //   Logical Minimum (0)               296
+# 0x26, 0xff, 0x00,              //   Logical Maximum (255)             298
+# 0x35, 0x00,                    //   Physical Minimum (0)              301
+# 0x46, 0x10, 0x27,              //   Physical Maximum (10000)          303
+# 0x75, 0x08,                    //   Report Size (8)                   306
+# 0x95, 0x01,                    //   Report Count (1)                  308
+# 0x91, 0x02,                    //   Output (Data,Var,Abs)             310
+# 0x09, 0x53,                    //   Usage (Vendor Usage 0x53)         312
+# 0x15, 0x01,                    //   Logical Minimum (1)               314
+# 0x25, 0x08,                    //   Logical Maximum (8)               316
+# 0x35, 0x01,                    //   Physical Minimum (1)              318
+# 0x45, 0x08,                    //   Physical Maximum (8)              320
+# 0x75, 0x08,                    //   Report Size (8)                   322
+# 0x95, 0x01,                    //   Report Count (1)                  324
+# 0x91, 0x02,                    //   Output (Data,Var,Abs)             326
+# 0x09, 0x55,                    //   Usage (Vendor Usage 0x55)         328
+# 0xa1, 0x02,                    //   Collection (Logical)              330
+# 0x05, 0x01,                    //    Usage Page (Generic Desktop)     332
+# 0x09, 0x30,                    //    Usage (X)                        334
+# 0x09, 0x31,                    //    Usage (Y)                        336
+# 0x15, 0x00,                    //    Logical Minimum (0)              338
+# 0x25, 0x01,                    //    Logical Maximum (1)              340
+# 0x75, 0x01,                    //    Report Size (1)                  342
+# 0x95, 0x02,                    //    Report Count (2)                 344
+# 0x91, 0x02,                    //    Output (Data,Var,Abs)            346
+# 0xc0,                          //   End Collection                    348
+# 0x05, 0x0f,                    //   Usage Page (Vendor Usage Page 0x0f) 349
+# 0x09, 0x56,                    //   Usage (Vendor Usage 0x56)         351
+# 0x95, 0x01,                    //   Report Count (1)                  353
+# 0x91, 0x02,                    //   Output (Data,Var,Abs)             355
+# 0x95, 0x05,                    //   Report Count (5)                  357
+# 0x91, 0x03,                    //   Output (Cnst,Var,Abs)             359
+# 0x09, 0x57,                    //   Usage (Vendor Usage 0x57)         361
+# 0xa1, 0x02,                    //   Collection (Logical)              363
+# 0x0b, 0x01, 0x00, 0x0a, 0x00,  //    Usage (Vendor Usage 0xa0001)     365
+# 0x0b, 0x02, 0x00, 0x0a, 0x00,  //    Usage (Vendor Usage 0xa0002)     370
+# 0x66, 0x14, 0x00,              //    Unit (EnglishRotation: deg)      375
+# 0x55, 0xfe,                    //    Unit Exponent (238)              378
+# 0x15, 0x00,                    //    Logical Minimum (0)              380
+# 0x26, 0xff, 0x00,              //    Logical Maximum (255)            382
+# 0x35, 0x00,                    //    Physical Minimum (0)             385
+# 0x47, 0xa0, 0x8c, 0x00, 0x00,  //    Physical Maximum (36000)         387
+# 0x66, 0x00, 0x00,              //    Unit (None)                      392
+# 0x75, 0x08,                    //    Report Size (8)                  395
+# 0x95, 0x02,                    //    Report Count (2)                 397
+# 0x91, 0x02,                    //    Output (Data,Var,Abs)            399
+# 0x55, 0x00,                    //    Unit Exponent (0)                401
+# 0x66, 0x00, 0x00,              //    Unit (None)                      403
+# 0xc0,                          //   End Collection                    406
+# 0x05, 0x0f,                    //   Usage Page (Vendor Usage Page 0x0f) 407
+# 0x09, 0x58,                    //   Usage (Vendor Usage 0x58)         409
+# 0xa1, 0x02,                    //   Collection (Logical)              411
+# 0x0b, 0x01, 0x00, 0x0a, 0x00,  //    Usage (Vendor Usage 0xa0001)     413
+# 0x0b, 0x02, 0x00, 0x0a, 0x00,  //    Usage (Vendor Usage 0xa0002)     418
+# 0x26, 0xfd, 0x7f,              //    Logical Maximum (32765)          423
+# 0x75, 0x10,                    //    Report Size (16)                 426
+# 0x95, 0x02,                    //    Report Count (2)                 428
+# 0x91, 0x02,                    //    Output (Data,Var,Abs)            430
+# 0xc0,                          //   End Collection                    432
+# 0xc0,                          //  End Collection                     433
+# 0x09, 0x5a,                    //  Usage (Vendor Usage 0x5a)          434
+# 0xa1, 0x02,                    //  Collection (Logical)               436
+# 0x85, 0x02,                    //   Report ID (2)                     438
+# 0x09, 0x22,                    //   Usage (Vendor Usage 0x22)         440
+# 0x15, 0x01,                    //   Logical Minimum (1)               442
+# 0x25, 0x0e,                    //   Logical Maximum (14)              444
+# 0x35, 0x01,                    //   Physical Minimum (1)              446
+# 0x45, 0x0e,                    //   Physical Maximum (14)             448
+# 0x75, 0x08,                    //   Report Size (8)                   450
+# 0x95, 0x01,                    //   Report Count (1)                  452
+# 0x91, 0x02,                    //   Output (Data,Var,Abs)             454
+# 0x09, 0x5b,                    //   Usage (Vendor Usage 0x5b)         456
+# 0x09, 0x5d,                    //   Usage (Vendor Usage 0x5d)         458
+# 0x16, 0x00, 0x00,              //   Logical Minimum (0)               460
+# 0x26, 0x10, 0x27,              //   Logical Maximum (10000)           463
+# 0x36, 0x00, 0x00,              //   Physical Minimum (0)              466
+# 0x46, 0x10, 0x27,              //   Physical Maximum (10000)          469
+# 0x75, 0x10,                    //   Report Size (16)                  472
+# 0x95, 0x02,                    //   Report Count (2)                  474
+# 0x91, 0x02,                    //   Output (Data,Var,Abs)             476
+# 0x09, 0x5c,                    //   Usage (Vendor Usage 0x5c)         478
+# 0x09, 0x5e,                    //   Usage (Vendor Usage 0x5e)         480
+# 0x66, 0x03, 0x10,              //   Unit (EnglishLinear: s)           482
+# 0x55, 0xfd,                    //   Unit Exponent (237)               485
+# 0x27, 0xff, 0x7f, 0x00, 0x00,  //   Logical Maximum (32767)           487
+# 0x47, 0xff, 0x7f, 0x00, 0x00,  //   Physical Maximum (32767)          492
+# 0x75, 0x20,                    //   Report Size (32)                  497
+# 0x91, 0x02,                    //   Output (Data,Var,Abs)             499
+# 0x45, 0x00,                    //   Physical Maximum (0)              501
+# 0x66, 0x00, 0x00,              //   Unit (None)                       503
+# 0x55, 0x00,                    //   Unit Exponent (0)                 506
+# 0xc0,                          //  End Collection                     508
+# 0x09, 0x5f,                    //  Usage (Vendor Usage 0x5f)          509
+# 0xa1, 0x02,                    //  Collection (Logical)               511
+# 0x85, 0x03,                    //   Report ID (3)                     513
+# 0x09, 0x22,                    //   Usage (Vendor Usage 0x22)         515
+# 0x15, 0x01,                    //   Logical Minimum (1)               517
+# 0x25, 0x0e,                    //   Logical Maximum (14)              519
+# 0x35, 0x01,                    //   Physical Minimum (1)              521
+# 0x45, 0x0e,                    //   Physical Maximum (14)             523
+# 0x75, 0x08,                    //   Report Size (8)                   525
+# 0x95, 0x01,                    //   Report Count (1)                  527
+# 0x91, 0x02,                    //   Output (Data,Var,Abs)             529
+# 0x09, 0x23,                    //   Usage (Vendor Usage 0x23)         531
+# 0x15, 0x00,                    //   Logical Minimum (0)               533
+# 0x25, 0x03,                    //   Logical Maximum (3)               535
+# 0x35, 0x00,                    //   Physical Minimum (0)              537
+# 0x45, 0x03,                    //   Physical Maximum (3)              539
+# 0x75, 0x04,                    //   Report Size (4)                   541
+# 0x95, 0x01,                    //   Report Count (1)                  543
+# 0x91, 0x02,                    //   Output (Data,Var,Abs)             545
+# 0x09, 0x58,                    //   Usage (Vendor Usage 0x58)         547
+# 0xa1, 0x02,                    //   Collection (Logical)              549
+# 0x0b, 0x01, 0x00, 0x0a, 0x00,  //    Usage (Vendor Usage 0xa0001)     551
+# 0x0b, 0x02, 0x00, 0x0a, 0x00,  //    Usage (Vendor Usage 0xa0002)     556
+# 0x75, 0x02,                    //    Report Size (2)                  561
+# 0x95, 0x02,                    //    Report Count (2)                 563
+# 0x91, 0x02,                    //    Output (Data,Var,Abs)            565
+# 0xc0,                          //   End Collection                    567
+# 0x16, 0xf0, 0xd8,              //   Logical Minimum (-10000)          568
+# 0x26, 0x10, 0x27,              //   Logical Maximum (10000)           571
+# 0x36, 0xf0, 0xd8,              //   Physical Minimum (-10000)         574
+# 0x46, 0x10, 0x27,              //   Physical Maximum (10000)          577
+# 0x09, 0x60,                    //   Usage (Vendor Usage 0x60)         580
+# 0x75, 0x10,                    //   Report Size (16)                  582
+# 0x95, 0x01,                    //   Report Count (1)                  584
+# 0x91, 0x02,                    //   Output (Data,Var,Abs)             586
+# 0x36, 0xf0, 0xd8,              //   Physical Minimum (-10000)         588
+# 0x46, 0x10, 0x27,              //   Physical Maximum (10000)          591
+# 0x09, 0x61,                    //   Usage (Vendor Usage 0x61)         594
+# 0x09, 0x62,                    //   Usage (Vendor Usage 0x62)         596
+# 0x95, 0x02,                    //   Report Count (2)                  598
+# 0x91, 0x02,                    //   Output (Data,Var,Abs)             600
+# 0x16, 0x00, 0x00,              //   Logical Minimum (0)               602
+# 0x26, 0x10, 0x27,              //   Logical Maximum (10000)           605
+# 0x36, 0x00, 0x00,              //   Physical Minimum (0)              608
+# 0x46, 0x10, 0x27,              //   Physical Maximum (10000)          611
+# 0x09, 0x63,                    //   Usage (Vendor Usage 0x63)         614
+# 0x09, 0x64,                    //   Usage (Vendor Usage 0x64)         616
+# 0x75, 0x10,                    //   Report Size (16)                  618
+# 0x95, 0x02,                    //   Report Count (2)                  620
+# 0x91, 0x02,                    //   Output (Data,Var,Abs)             622
+# 0x09, 0x65,                    //   Usage (Vendor Usage 0x65)         624
+# 0x46, 0x10, 0x27,              //   Physical Maximum (10000)          626
+# 0x95, 0x01,                    //   Report Count (1)                  629
+# 0x91, 0x02,                    //   Output (Data,Var,Abs)             631
+# 0xc0,                          //  End Collection                     633
+# 0x09, 0x6e,                    //  Usage (Vendor Usage 0x6e)          634
+# 0xa1, 0x02,                    //  Collection (Logical)               636
+# 0x85, 0x04,                    //   Report ID (4)                     638
+# 0x09, 0x22,                    //   Usage (Vendor Usage 0x22)         640
+# 0x15, 0x01,                    //   Logical Minimum (1)               642
+# 0x25, 0x0e,                    //   Logical Maximum (14)              644
+# 0x35, 0x01,                    //   Physical Minimum (1)              646
+# 0x45, 0x0e,                    //   Physical Maximum (14)             648
+# 0x75, 0x08,                    //   Report Size (8)                   650
+# 0x95, 0x01,                    //   Report Count (1)                  652
+# 0x91, 0x02,                    //   Output (Data,Var,Abs)             654
+# 0x09, 0x70,                    //   Usage (Vendor Usage 0x70)         656
+# 0x16, 0x00, 0x00,              //   Logical Minimum (0)               658
+# 0x26, 0x10, 0x27,              //   Logical Maximum (10000)           661
+# 0x36, 0x00, 0x00,              //   Physical Minimum (0)              664
+# 0x46, 0x10, 0x27,              //   Physical Maximum (10000)          667
+# 0x75, 0x10,                    //   Report Size (16)                  670
+# 0x95, 0x01,                    //   Report Count (1)                  672
+# 0x91, 0x02,                    //   Output (Data,Var,Abs)             674
+# 0x09, 0x6f,                    //   Usage (Vendor Usage 0x6f)         676
+# 0x16, 0xf0, 0xd8,              //   Logical Minimum (-10000)          678
+# 0x26, 0x10, 0x27,              //   Logical Maximum (10000)           681
+# 0x36, 0xf0, 0xd8,              //   Physical Minimum (-10000)         684
+# 0x46, 0x10, 0x27,              //   Physical Maximum (10000)          687
+# 0x95, 0x01,                    //   Report Count (1)                  690
+# 0x75, 0x10,                    //   Report Size (16)                  692
+# 0x91, 0x02,                    //   Output (Data,Var,Abs)             694
+# 0x09, 0x71,                    //   Usage (Vendor Usage 0x71)         696
+# 0x66, 0x14, 0x00,              //   Unit (EnglishRotation: deg)       698
+# 0x55, 0xfe,                    //   Unit Exponent (238)               701
+# 0x15, 0x00,                    //   Logical Minimum (0)               703
+# 0x27, 0x9f, 0x8c, 0x00, 0x00,  //   Logical Maximum (35999)           705
+# 0x35, 0x00,                    //   Physical Minimum (0)              710
+# 0x47, 0x9f, 0x8c, 0x00, 0x00,  //   Physical Maximum (35999)          712
+# 0x75, 0x10,                    //   Report Size (16)                  717
+# 0x95, 0x01,                    //   Report Count (1)                  719
+# 0x91, 0x02,                    //   Output (Data,Var,Abs)             721
+# 0x09, 0x72,                    //   Usage (Vendor Usage 0x72)         723
+# 0x15, 0x00,                    //   Logical Minimum (0)               725
+# 0x27, 0xff, 0x7f, 0x00, 0x00,  //   Logical Maximum (32767)           727
+# 0x35, 0x00,                    //   Physical Minimum (0)              732
+# 0x47, 0xff, 0x7f, 0x00, 0x00,  //   Physical Maximum (32767)          734
+# 0x66, 0x03, 0x10,              //   Unit (EnglishLinear: s)           739
+# 0x55, 0xfd,                    //   Unit Exponent (237)               742
+# 0x75, 0x20,                    //   Report Size (32)                  744
+# 0x95, 0x01,                    //   Report Count (1)                  746
+# 0x91, 0x02,                    //   Output (Data,Var,Abs)             748
+# 0x66, 0x00, 0x00,              //   Unit (None)                       750
+# 0x55, 0x00,                    //   Unit Exponent (0)                 753
+# 0xc0,                          //  End Collection                     755
+# 0x09, 0x73,                    //  Usage (Vendor Usage 0x73)          756
+# 0xa1, 0x02,                    //  Collection (Logical)               758
+# 0x85, 0x05,                    //   Report ID (5)                     760
+# 0x09, 0x22,                    //   Usage (Vendor Usage 0x22)         762
+# 0x15, 0x01,                    //   Logical Minimum (1)               764
+# 0x25, 0x0e,                    //   Logical Maximum (14)              766
+# 0x35, 0x01,                    //   Physical Minimum (1)              768
+# 0x45, 0x0e,                    //   Physical Maximum (14)             770
+# 0x75, 0x08,                    //   Report Size (8)                   772
+# 0x95, 0x01,                    //   Report Count (1)                  774
+# 0x91, 0x02,                    //   Output (Data,Var,Abs)             776
+# 0x09, 0x70,                    //   Usage (Vendor Usage 0x70)         778
+# 0x16, 0xf0, 0xd8,              //   Logical Minimum (-10000)          780
+# 0x26, 0x10, 0x27,              //   Logical Maximum (10000)           783
+# 0x36, 0xf0, 0xd8,              //   Physical Minimum (-10000)         786
+# 0x46, 0x10, 0x27,              //   Physical Maximum (10000)          789
+# 0x75, 0x10,                    //   Report Size (16)                  792
+# 0x95, 0x01,                    //   Report Count (1)                  794
+# 0x91, 0x02,                    //   Output (Data,Var,Abs)             796
+# 0xc0,                          //  End Collection                     798
+# 0x09, 0x74,                    //  Usage (Vendor Usage 0x74)          799
+# 0xa1, 0x02,                    //  Collection (Logical)               801
+# 0x85, 0x06,                    //   Report ID (6)                     803
+# 0x09, 0x22,                    //   Usage (Vendor Usage 0x22)         805
+# 0x15, 0x01,                    //   Logical Minimum (1)               807
+# 0x25, 0x0e,                    //   Logical Maximum (14)              809
+# 0x35, 0x01,                    //   Physical Minimum (1)              811
+# 0x45, 0x0e,                    //   Physical Maximum (14)             813
+# 0x75, 0x08,                    //   Report Size (8)                   815
+# 0x95, 0x01,                    //   Report Count (1)                  817
+# 0x91, 0x02,                    //   Output (Data,Var,Abs)             819
+# 0x09, 0x75,                    //   Usage (Vendor Usage 0x75)         821
+# 0x09, 0x76,                    //   Usage (Vendor Usage 0x76)         823
+# 0x16, 0xf0, 0xd8,              //   Logical Minimum (-10000)          825
+# 0x26, 0x10, 0x27,              //   Logical Maximum (10000)           828
+# 0x36, 0xf0, 0xd8,              //   Physical Minimum (-10000)         831
+# 0x46, 0x10, 0x27,              //   Physical Maximum (10000)          834
+# 0x75, 0x10,                    //   Report Size (16)                  837
+# 0x95, 0x02,                    //   Report Count (2)                  839
+# 0x91, 0x02,                    //   Output (Data,Var,Abs)             841
+# 0xc0,                          //  End Collection                     843
+# 0x09, 0x68,                    //  Usage (Vendor Usage 0x68)          844
+# 0xa1, 0x02,                    //  Collection (Logical)               846
+# 0x85, 0x07,                    //   Report ID (7)                     848
+# 0x09, 0x22,                    //   Usage (Vendor Usage 0x22)         850
+# 0x15, 0x01,                    //   Logical Minimum (1)               852
+# 0x25, 0x0e,                    //   Logical Maximum (14)              854
+# 0x35, 0x01,                    //   Physical Minimum (1)              856
+# 0x45, 0x0e,                    //   Physical Maximum (14)             858
+# 0x75, 0x08,                    //   Report Size (8)                   860
+# 0x95, 0x01,                    //   Report Count (1)                  862
+# 0x91, 0x02,                    //   Output (Data,Var,Abs)             864
+# 0x09, 0x6c,                    //   Usage (Vendor Usage 0x6c)         866
+# 0x15, 0x00,                    //   Logical Minimum (0)               868
+# 0x26, 0x10, 0x27,              //   Logical Maximum (10000)           870
+# 0x35, 0x00,                    //   Physical Minimum (0)              873
+# 0x46, 0x10, 0x27,              //   Physical Maximum (10000)          875
+# 0x75, 0x10,                    //   Report Size (16)                  878
+# 0x95, 0x01,                    //   Report Count (1)                  880
+# 0x91, 0x02,                    //   Output (Data,Var,Abs)             882
+# 0x09, 0x69,                    //   Usage (Vendor Usage 0x69)         884
+# 0x15, 0x81,                    //   Logical Minimum (-127)            886
+# 0x25, 0x7f,                    //   Logical Maximum (127)             888
+# 0x35, 0x00,                    //   Physical Minimum (0)              890
+# 0x46, 0xff, 0x00,              //   Physical Maximum (255)            892
+# 0x75, 0x08,                    //   Report Size (8)                   895
+# 0x95, 0x0c,                    //   Report Count (12)                 897
+# 0x92, 0x02, 0x01,              //   Output (Data,Var,Abs,Buff)        899
+# 0xc0,                          //  End Collection                     902
+# 0x09, 0x66,                    //  Usage (Vendor Usage 0x66)          903
+# 0xa1, 0x02,                    //  Collection (Logical)               905
+# 0x85, 0x08,                    //   Report ID (8)                     907
+# 0x05, 0x01,                    //   Usage Page (Generic Desktop)      909
+# 0x09, 0x30,                    //   Usage (X)                         911
+# 0x09, 0x31,                    //   Usage (Y)                         913
+# 0x15, 0x81,                    //   Logical Minimum (-127)            915
+# 0x25, 0x7f,                    //   Logical Maximum (127)             917
+# 0x35, 0x00,                    //   Physical Minimum (0)              919
+# 0x46, 0xff, 0x00,              //   Physical Maximum (255)            921
+# 0x75, 0x08,                    //   Report Size (8)                   924
+# 0x95, 0x02,                    //   Report Count (2)                  926
+# 0x91, 0x02,                    //   Output (Data,Var,Abs)             928
+# 0xc0,                          //  End Collection                     930
+# 0x05, 0x0f,                    //  Usage Page (Vendor Usage Page 0x0f) 931
+# 0x09, 0x77,                    //  Usage (Vendor Usage 0x77)          933
+# 0xa1, 0x02,                    //  Collection (Logical)               935
+# 0x85, 0x0a,                    //   Report ID (10)                    937
+# 0x09, 0x22,                    //   Usage (Vendor Usage 0x22)         939
+# 0x15, 0x01,                    //   Logical Minimum (1)               941
+# 0x25, 0x0e,                    //   Logical Maximum (14)              943
+# 0x35, 0x01,                    //   Physical Minimum (1)              945
+# 0x45, 0x0e,                    //   Physical Maximum (14)             947
+# 0x75, 0x08,                    //   Report Size (8)                   949
+# 0x95, 0x01,                    //   Report Count (1)                  951
+# 0x91, 0x02,                    //   Output (Data,Var,Abs)             953
+# 0x09, 0x78,                    //   Usage (Vendor Usage 0x78)         955
+# 0xa1, 0x02,                    //   Collection (Logical)              957
+# 0x09, 0x79,                    //    Usage (Vendor Usage 0x79)        959
+# 0x09, 0x7a,                    //    Usage (Vendor Usage 0x7a)        961
+# 0x09, 0x7b,                    //    Usage (Vendor Usage 0x7b)        963
+# 0x15, 0x01,                    //    Logical Minimum (1)              965
+# 0x25, 0x03,                    //    Logical Maximum (3)              967
+# 0x75, 0x08,                    //    Report Size (8)                  969
+# 0x95, 0x01,                    //    Report Count (1)                 971
+# 0x91, 0x00,                    //    Output (Data,Arr,Abs)            973
+# 0xc0,                          //   End Collection                    975
+# 0x09, 0x7c,                    //   Usage (Vendor Usage 0x7c)         976
+# 0x15, 0x00,                    //   Logical Minimum (0)               978
+# 0x26, 0xff, 0x00,              //   Logical Maximum (255)             980
+# 0x35, 0x00,                    //   Physical Minimum (0)              983
+# 0x46, 0xff, 0x00,              //   Physical Maximum (255)            985
+# 0x91, 0x02,                    //   Output (Data,Var,Abs)             988
+# 0xc0,                          //  End Collection                     990
+# 0x09, 0x90,                    //  Usage (Vendor Usage 0x90)          991
+# 0xa1, 0x02,                    //  Collection (Logical)               993
+# 0x85, 0x0b,                    //   Report ID (11)                    995
+# 0x09, 0x22,                    //   Usage (Vendor Usage 0x22)         997
+# 0x15, 0x01,                    //   Logical Minimum (1)               999
+# 0x25, 0x0e,                    //   Logical Maximum (14)              1001
+# 0x35, 0x01,                    //   Physical Minimum (1)              1003
+# 0x45, 0x0e,                    //   Physical Maximum (14)             1005
+# 0x75, 0x08,                    //   Report Size (8)                   1007
+# 0x95, 0x01,                    //   Report Count (1)                  1009
+# 0x91, 0x02,                    //   Output (Data,Var,Abs)             1011
+# 0xc0,                          //  End Collection                     1013
+# 0x09, 0x96,                    //  Usage (Vendor Usage 0x96)          1014
+# 0xa1, 0x02,                    //  Collection (Logical)               1016
+# 0x85, 0x0c,                    //   Report ID (12)                    1018
+# 0x09, 0x97,                    //   Usage (Vendor Usage 0x97)         1020
+# 0x09, 0x98,                    //   Usage (Vendor Usage 0x98)         1022
+# 0x09, 0x99,                    //   Usage (Vendor Usage 0x99)         1024
+# 0x09, 0x9a,                    //   Usage (Vendor Usage 0x9a)         1026
+# 0x09, 0x9b,                    //   Usage (Vendor Usage 0x9b)         1028
+# 0x09, 0x9c,                    //   Usage (Vendor Usage 0x9c)         1030
+# 0x15, 0x01,                    //   Logical Minimum (1)               1032
+# 0x25, 0x06,                    //   Logical Maximum (6)               1034
+# 0x75, 0x08,                    //   Report Size (8)                   1036
+# 0x95, 0x01,                    //   Report Count (1)                  1038
+# 0x91, 0x00,                    //   Output (Data,Arr,Abs)             1040
+# 0xc0,                          //  End Collection                     1042
+# 0x09, 0x7d,                    //  Usage (Vendor Usage 0x7d)          1043
+# 0xa1, 0x02,                    //  Collection (Logical)               1045
+# 0x85, 0x0d,                    //   Report ID (13)                    1047
+# 0x09, 0x7e,                    //   Usage (Vendor Usage 0x7e)         1049
+# 0x15, 0x00,                    //   Logical Minimum (0)               1051
+# 0x26, 0xff, 0x00,              //   Logical Maximum (255)             1053
+# 0x35, 0x00,                    //   Physical Minimum (0)              1056
+# 0x46, 0x10, 0x27,              //   Physical Maximum (10000)          1058
+# 0x75, 0x08,                    //   Report Size (8)                   1061
+# 0x95, 0x01,                    //   Report Count (1)                  1063
+# 0x91, 0x02,                    //   Output (Data,Var,Abs)             1065
+# 0xc0,                          //  End Collection                     1067
+# 0x09, 0x6b,                    //  Usage (Vendor Usage 0x6b)          1068
+# 0xa1, 0x02,                    //  Collection (Logical)               1070
+# 0x85, 0x0e,                    //   Report ID (14)                    1072
+# 0x09, 0x22,                    //   Usage (Vendor Usage 0x22)         1074
+# 0x15, 0x01,                    //   Logical Minimum (1)               1076
+# 0x25, 0x0e,                    //   Logical Maximum (14)              1078
+# 0x35, 0x01,                    //   Physical Minimum (1)              1080
+# 0x45, 0x0e,                    //   Physical Maximum (14)             1082
+# 0x75, 0x08,                    //   Report Size (8)                   1084
+# 0x95, 0x01,                    //   Report Count (1)                  1086
+# 0x91, 0x02,                    //   Output (Data,Var,Abs)             1088
+# 0x09, 0x6d,                    //   Usage (Vendor Usage 0x6d)         1090
+# 0x15, 0x00,                    //   Logical Minimum (0)               1092
+# 0x26, 0xff, 0x00,              //   Logical Maximum (255)             1094
+# 0x35, 0x00,                    //   Physical Minimum (0)              1097
+# 0x46, 0xff, 0x00,              //   Physical Maximum (255)            1099
+# 0x75, 0x08,                    //   Report Size (8)                   1102
+# 0x95, 0x01,                    //   Report Count (1)                  1104
+# 0x91, 0x02,                    //   Output (Data,Var,Abs)             1106
+# 0x09, 0x51,                    //   Usage (Vendor Usage 0x51)         1108
+# 0x66, 0x03, 0x10,              //   Unit (EnglishLinear: s)           1110
+# 0x55, 0xfd,                    //   Unit Exponent (237)               1113
+# 0x15, 0x00,                    //   Logical Minimum (0)               1115
+# 0x26, 0xff, 0x7f,              //   Logical Maximum (32767)           1117
+# 0x35, 0x00,                    //   Physical Minimum (0)              1120
+# 0x46, 0xff, 0x7f,              //   Physical Maximum (32767)          1122
+# 0x75, 0x10,                    //   Report Size (16)                  1125
+# 0x95, 0x01,                    //   Report Count (1)                  1127
+# 0x91, 0x02,                    //   Output (Data,Var,Abs)             1129
+# 0x55, 0x00,                    //   Unit Exponent (0)                 1131
+# 0x66, 0x00, 0x00,              //   Unit (None)                       1133
+# 0xc0,                          //  End Collection                     1136
+# 0x09, 0xab,                    //  Usage (Vendor Usage 0xab)          1137
+# 0xa1, 0x02,                    //  Collection (Logical)               1139
+# 0x85, 0x05,                    //   Report ID (5)                     1141
+# 0x09, 0x25,                    //   Usage (Vendor Usage 0x25)         1143
+# 0xa1, 0x02,                    //   Collection (Logical)              1145
+# 0x09, 0x26,                    //    Usage (Vendor Usage 0x26)        1147
+# 0x09, 0x27,                    //    Usage (Vendor Usage 0x27)        1149
+# 0x09, 0x30,                    //    Usage (Vendor Usage 0x30)        1151
+# 0x09, 0x31,                    //    Usage (Vendor Usage 0x31)        1153
+# 0x09, 0x32,                    //    Usage (Vendor Usage 0x32)        1155
+# 0x09, 0x33,                    //    Usage (Vendor Usage 0x33)        1157
+# 0x09, 0x34,                    //    Usage (Vendor Usage 0x34)        1159
+# 0x09, 0x40,                    //    Usage (Vendor Usage 0x40)        1161
+# 0x09, 0x41,                    //    Usage (Vendor Usage 0x41)        1163
+# 0x09, 0x42,                    //    Usage (Vendor Usage 0x42)        1165
+# 0x09, 0x43,                    //    Usage (Vendor Usage 0x43)        1167
+# 0x09, 0x28,                    //    Usage (Vendor Usage 0x28)        1169
+# 0x25, 0x0c,                    //    Logical Maximum (12)             1171
+# 0x15, 0x01,                    //    Logical Minimum (1)              1173
+# 0x35, 0x01,                    //    Physical Minimum (1)             1175
+# 0x45, 0x0c,                    //    Physical Maximum (12)            1177
+# 0x75, 0x08,                    //    Report Size (8)                  1179
+# 0x95, 0x01,                    //    Report Count (1)                 1181
+# 0xb1, 0x00,                    //    Feature (Data,Arr,Abs)           1183
+# 0xc0,                          //   End Collection                    1185
+# 0x05, 0x01,                    //   Usage Page (Generic Desktop)      1186
+# 0x09, 0x3b,                    //   Usage (Byte Count)                1188
+# 0x15, 0x00,                    //   Logical Minimum (0)               1190
+# 0x26, 0xff, 0x01,              //   Logical Maximum (511)             1192
+# 0x35, 0x00,                    //   Physical Minimum (0)              1195
+# 0x46, 0xff, 0x01,              //   Physical Maximum (511)            1197
+# 0x75, 0x0a,                    //   Report Size (10)                  1200
+# 0x95, 0x01,                    //   Report Count (1)                  1202
+# 0xb1, 0x02,                    //   Feature (Data,Var,Abs)            1204
+# 0x75, 0x06,                    //   Report Size (6)                   1206
+# 0xb1, 0x01,                    //   Feature (Cnst,Arr,Abs)            1208
+# 0xc0,                          //  End Collection                     1210
+# 0x05, 0x0f,                    //  Usage Page (Vendor Usage Page 0x0f) 1211
+# 0x09, 0x89,                    //  Usage (Vendor Usage 0x89)          1213
+# 0xa1, 0x02,                    //  Collection (Logical)               1215
+# 0x85, 0x06,                    //   Report ID (6)                     1217
+# 0x09, 0x22,                    //   Usage (Vendor Usage 0x22)         1219
+# 0x25, 0x0e,                    //   Logical Maximum (14)              1221
+# 0x15, 0x01,                    //   Logical Minimum (1)               1223
+# 0x35, 0x01,                    //   Physical Minimum (1)              1225
+# 0x45, 0x0e,                    //   Physical Maximum (14)             1227
+# 0x75, 0x08,                    //   Report Size (8)                   1229
+# 0x95, 0x01,                    //   Report Count (1)                  1231
+# 0xb1, 0x02,                    //   Feature (Data,Var,Abs)            1233
+# 0x09, 0x8b,                    //   Usage (Vendor Usage 0x8b)         1235
+# 0xa1, 0x02,                    //   Collection (Logical)              1237
+# 0x09, 0x8c,                    //    Usage (Vendor Usage 0x8c)        1239
+# 0x09, 0x8d,                    //    Usage (Vendor Usage 0x8d)        1241
+# 0x09, 0x8e,                    //    Usage (Vendor Usage 0x8e)        1243
+# 0x25, 0x03,                    //    Logical Maximum (3)              1245
+# 0x15, 0x01,                    //    Logical Minimum (1)              1247
+# 0x35, 0x01,                    //    Physical Minimum (1)             1249
+# 0x45, 0x03,                    //    Physical Maximum (3)             1251
+# 0x75, 0x08,                    //    Report Size (8)                  1253
+# 0x95, 0x01,                    //    Report Count (1)                 1255
+# 0xb1, 0x00,                    //    Feature (Data,Arr,Abs)           1257
+# 0xc0,                          //   End Collection                    1259
+# 0x09, 0xac,                    //   Usage (Vendor Usage 0xac)         1260
+# 0x15, 0x00,                    //   Logical Minimum (0)               1262
+# 0x27, 0xff, 0xff, 0x00, 0x00,  //   Logical Maximum (65535)           1264
+# 0x35, 0x00,                    //   Physical Minimum (0)              1269
+# 0x47, 0xff, 0xff, 0x00, 0x00,  //   Physical Maximum (65535)          1271
+# 0x75, 0x10,                    //   Report Size (16)                  1276
+# 0x95, 0x01,                    //   Report Count (1)                  1278
+# 0xb1, 0x00,                    //   Feature (Data,Arr,Abs)            1280
+# 0xc0,                          //  End Collection                     1282
+# 0x09, 0x7f,                    //  Usage (Vendor Usage 0x7f)          1283
+# 0xa1, 0x02,                    //  Collection (Logical)               1285
+# 0x85, 0x07,                    //   Report ID (7)                     1287
+# 0x09, 0x80,                    //   Usage (Vendor Usage 0x80)         1289
+# 0x75, 0x10,                    //   Report Size (16)                  1291
+# 0x95, 0x01,                    //   Report Count (1)                  1293
+# 0x15, 0x00,                    //   Logical Minimum (0)               1295
+# 0x35, 0x00,                    //   Physical Minimum (0)              1297
+# 0x27, 0xff, 0xff, 0x00, 0x00,  //   Logical Maximum (65535)           1299
+# 0x47, 0xff, 0xff, 0x00, 0x00,  //   Physical Maximum (65535)          1304
+# 0xb1, 0x02,                    //   Feature (Data,Var,Abs)            1309
+# 0x09, 0x83,                    //   Usage (Vendor Usage 0x83)         1311
+# 0x26, 0xff, 0x00,              //   Logical Maximum (255)             1313
+# 0x46, 0xff, 0x00,              //   Physical Maximum (255)            1316
+# 0x75, 0x08,                    //   Report Size (8)                   1319
+# 0x95, 0x01,                    //   Report Count (1)                  1321
+# 0xb1, 0x02,                    //   Feature (Data,Var,Abs)            1323
+# 0x09, 0xa9,                    //   Usage (Vendor Usage 0xa9)         1325
+# 0x09, 0xaa,                    //   Usage (Vendor Usage 0xaa)         1327
+# 0x75, 0x01,                    //   Report Size (1)                   1329
+# 0x95, 0x02,                    //   Report Count (2)                  1331
+# 0x15, 0x00,                    //   Logical Minimum (0)               1333
+# 0x25, 0x01,                    //   Logical Maximum (1)               1335
+# 0x35, 0x00,                    //   Physical Minimum (0)              1337
+# 0x45, 0x01,                    //   Physical Maximum (1)              1339
+# 0xb1, 0x02,                    //   Feature (Data,Var,Abs)            1341
+# 0x75, 0x06,                    //   Report Size (6)                   1343
+# 0x95, 0x01,                    //   Report Count (1)                  1345
+# 0xb1, 0x03,                    //   Feature (Cnst,Var,Abs)            1347
+# 0xc0,                          //  End Collection                     1349
+# 0xc0,                          // End Collection                      1350
+# 
+R: 1351 05 01 09 04 a1 01 85 01 09 01 a1 00 09 30 16 01 80 26 ff 7f 35 00 47 ff ff 00 00 75 10 95 01 81 02 09 31 16 01 80 26 ff 7f 46 ff ff 75 10 95 01 81 02 c0 09 32 09 33 09 34 09 35 09 36 15 00 27 ff ff 00 00 47 ff ff 00 00 75 10 95 05 81 02 09 39 15 01 25 08 35 00 46 3b 01 66 14 00 75 08 95 01 81 02 45 00 66 00 00 05 09 19 01 29 18 15 00 25 01 45 01 75 01 95 18 81 02 95 10 81 03 05 0f 09 92 a1 02 85 02 09 9f 09 a0 09 a4 09 a5 09 a6 15 00 25 01 35 00 45 01 75 01 95 05 81 02 95 03 81 03 09 94 15 00 25 01 35 00 45 01 75 01 95 01 81 02 09 22 15 01 25 0e 35 01 45 0e 75 07 95 01 81 02 c0 09 21 a1 02 85 01 09 22 15 01 25 0e 35 01 45 0e 75 08 95 01 91 02 09 25 a1 02 09 26 09 27 09 30 09 31 09 32 09 33 09 34 09 40 09 41 09 42 09 43 09 28 09 28 15 01 25 0c 35 01 45 0c 75 08 95 01 91 00 c0 09 50 09 54 09 51 15 00 26 ff 7f 35 00 46 ff 7f 66 03 10 55 fd 75 10 95 03 91 02 55 00 66 00 00 09 52 15 00 26 ff 00 35 00 46 10 27 75 08 95 01 91 02 09 53 15 01 25 08 35 01 45 08 75 08 95 01 91 02 09 55 a1 02 05 01 09 30 09 31 15 00 25 01 75 01 95 02 91 02 c0 05 0f 09 56 95 01 91 02 95 05 91 03 09 57 a1 02 0b 01 00 0a 00 0b 02 00 0a 00 66 14 00 55 fe 15 00 26 ff 00 35 00 47 a0 8c 00 00 66 00 00 75 08 95 02 91 02 55 00 66 00 00 c0 05 0f 09 58 a1 02 0b 01 00 0a 00 0b 02 00 0a 00 26 fd 7f 75 10 95 02 91 02 c0 c0 09 5a a1 02 85 02 09 22 15 01 25 0e 35 01 45 0e 75 08 95 01 91 02 09 5b 09 5d 16 00 00 26 10 27 36 00 00 46 10 27 75 10 95 02 91 02 09 5c 09 5e 66 03 10 55 fd 27 ff 7f 00 00 47 ff 7f 00 00 75 20 91 02 45 00 66 00 00 55 00 c0 09 5f a1 02 85 03 09 22 15 01 25 0e 35 01 45 0e 75 08 95 01 91 02 09 23 15 00 25 03 35 00 45 03 75 04 95 01 91 02 09 58 a1 02 0b 01 00 0a 00 0b 02 00 0a 00 75 02 95 02 91 02 c0 16 f0 d8 26 10 27 36 f0 d8 46 10 27 09 60 75 10 95 01 91 02 36 f0 d8 46 10 27 09 61 09 62 95 02 91 02 16 00 00 26 10 27 36 00 00 46 10 27 09 63 09 64 75 10 95 02 91 02 09 65 46 10 27 95 01 91 02 c0 09 6e a1 02 85 04 09 22 15 01 25 0e 35 01 45 0e 75 08 95 01 91 02 09 70 16 00 00 26 10 27 36 00 00 46 10 27 75 10 95 01 91 02 09 6f 16 f0 d8 26 10 27 36 f0 d8 46 10 27 95 01 75 10 91 02 09 71 66 14 00 55 fe 15 00 27 9f 8c 00 00 35 00 47 9f 8c 00 00 75 10 95 01 91 02 09 72 15 00 27 ff 7f 00 00 35 00 47 ff 7f 00 00 66 03 10 55 fd 75 20 95 01 91 02 66 00 00 55 00 c0 09 73 a1 02 85 05 09 22 15 01 25 0e 35 01 45 0e 75 08 95 01 91 02 09 70 16 f0 d8 26 10 27 36 f0 d8 46 10 27 75 10 95 01 91 02 c0 09 74 a1 02 85 06 09 22 15 01 25 0e 35 01 45 0e 75 08 95 01 91 02 09 75 09 76 16 f0 d8 26 10 27 36 f0 d8 46 10 27 75 10 95 02 91 02 c0 09 68 a1 02 85 07 09 22 15 01 25 0e 35 01 45 0e 75 08 95 01 91 02 09 6c 15 00 26 10 27 35 00 46 10 27 75 10 95 01 91 02 09 69 15 81 25 7f 35 00 46 ff 00 75 08 95 0c 92 02 01 c0 09 66 a1 02 85 08 05 01 09 30 09 31 15 81 25 7f 35 00 46 ff 00 75 08 95 02 91 02 c0 05 0f 09 77 a1 02 85 0a 09 22 15 01 25 0e 35 01 45 0e 75 08 95 01 91 02 09 78 a1 02 09 79 09 7a 09 7b 15 01 25 03 75 08 95 01 91 00 c0 09 7c 15 00 26 ff 00 35 00 46 ff 00 91 02 c0 09 90 a1 02 85 0b 09 22 15 01 25 0e 35 01 45 0e 75 08 95 01 91 02 c0 09 96 a1 02 85 0c 09 97 09 98 09 99 09 9a 09 9b 09 9c 15 01 25 06 75 08 95 01 91 00 c0 09 7d a1 02 85 0d 09 7e 15 00 26 ff 00 35 00 46 10 27 75 08 95 01 91 02 c0 09 6b a1 02 85 0e 09 22 15 01 25 0e 35 01 45 0e 75 08 95 01 91 02 09 6d 15 00 26 ff 00 35 00 46 ff 00 75 08 95 01 91 02 09 51 66 03 10 55 fd 15 00 26 ff 7f 35 00 46 ff 7f 75 10 95 01 91 02 55 00 66 00 00 c0 09 ab a1 02 85 05 09 25 a1 02 09 26 09 27 09 30 09 31 09 32 09 33 09 34 09 40 09 41 09 42 09 43 09 28 25 0c 15 01 35 01 45 0c 75 08 95 01 b1 00 c0 05 01 09 3b 15 00 26 ff 01 35 00 46 ff 01 75 0a 95 01 b1 02 75 06 b1 01 c0 05 0f 09 89 a1 02 85 06 09 22 25 0e 15 01 35 01 45 0e 75 08 95 01 b1 02 09 8b a1 02 09 8c 09 8d 09 8e 25 03 15 01 35 01 45 03 75 08 95 01 b1 00 c0 09 ac 15 00 27 ff ff 00 00 35 00 47 ff ff 00 00 75 10 95 01 b1 00 c0 09 7f a1 02 85 07 09 80 75 10 95 01 15 00 35 00 27 ff ff 00 00 47 ff ff 00 00 b1 02 09 83 26 ff 00 46 ff 00 75 08 95 01 b1 02 09 a9 09 aa 75 01 95 02 15 00 25 01 35 00 45 01 b1 02 75 06 95 01 b1 03 c0 c0
+N: device 0:0
+I: 3 0001 0001
