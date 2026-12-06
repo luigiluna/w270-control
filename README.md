@@ -17,9 +17,9 @@ plus full force feedback on Linux.**
 
 ## Why this exists
 
-The official app is really bad, and the wheel has no official Linux support.
+The official app is bad, and the wheel has no official Linux support.
 So I fixed both: I made it work on Linux, wrote a patch for the kernel (and left a script
-here in the meantime), and made a good app. The end.
+here in the meantime), and made a app that works.
 
 ## What it is
 
@@ -152,7 +152,6 @@ The **official profiles and game images** come from the manufacturer's public AP
 the official app uses), and a copy ships with the app for offline use. That data and those images
 belong to their owners and are here only to keep the app's profile feature working.
 
-The software comes **with no warranty**: use it at your own risk.
 
 ## License
 
