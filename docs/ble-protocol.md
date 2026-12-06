@@ -1,6 +1,5 @@
 # PCYES W270 — Protocolo BLE de configuração
 
-Engenharia reversa (estática) do app oficial. Nada foi instalado/executado.
 
 > Os caminhos `re/…`, `tools/…` e `docs/linux-tests/…` citados abaixo são do repositório de pesquisa
 > e não estão publicados aqui (o APK descompilado não é redistribuível). A implementação usada
