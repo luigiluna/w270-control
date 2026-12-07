@@ -1,17 +1,25 @@
 name: Release
 
-# Manual runs produce downloadable test artifacts. Version tags also create a draft release.
+# Manual runs without a tag produce test artifacts. Version tags also assemble a release.
 on:
   push:
     tags:
       - "v*"
   workflow_dispatch:
+    inputs:
+      release_tag:
+        description: Existing version tag to rebuild and attach to a release (e.g. v1.0.0)
+        type: string
+        required: false
 
 permissions:
   contents: read
 
+env:
+  RELEASE_TAG: ${{ github.ref_type == 'tag' && github.ref_name || inputs.release_tag || '' }}
+
 concurrency:
-  group: release-${{ github.ref }}
+  group: release-${{ github.ref_type == 'tag' && github.ref_name || inputs.release_tag || github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -34,6 +42,8 @@ jobs:
         shell: bash
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.RELEASE_TAG != '' && format('refs/tags/{0}', env.RELEASE_TAG) || github.sha }}
 
       - uses: actions/setup-node@v4
         with:
@@ -42,8 +52,6 @@ jobs:
           cache-dependency-path: app/package-lock.json
 
       - name: Check release versions
-        env:
-          RELEASE_TAG: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
         run: |
           node <<'NODE'
           const fs = require('node:fs');
@@ -113,9 +121,9 @@ jobs:
           retention-days: 14
 
   release:
-    name: Assemble draft release
+    name: Assemble release
     needs: build
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: github.ref_type == 'tag' || inputs.release_tag != ''
     runs-on: ubuntu-22.04
     timeout-minutes: 10
     permissions:
@@ -133,11 +141,10 @@ jobs:
           sha256sum -- * > ../SHA256SUMS.txt
           mv ../SHA256SUMS.txt .
 
-      - name: Create or update draft release
+      - name: Create release or upload its downloads
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
-          RELEASE_TAG: ${{ github.ref_name }}
         shell: bash
         run: |
           cat > release-notes.md <<'NOTES'
@@ -154,10 +161,34 @@ jobs:
           Checksums are available in `SHA256SUMS.txt`.
           NOTES
 
-          if gh release view "$RELEASE_TAG" --json isDraft > release-state.json; then
-            node -e "if (!require('./release-state.json').isDraft) throw new Error('Refusing to overwrite a published release')"
-          else
+          if ! release=$(gh release view "$RELEASE_TAG" --json databaseId,isDraft); then
             gh release create "$RELEASE_TAG" --verify-tag --draft \
               --title "W270 Control $RELEASE_TAG" --notes-file release-notes.md
+            release=$(gh release view "$RELEASE_TAG" --json databaseId,isDraft)
           fi
-          gh release upload "$RELEASE_TAG" dist/* --clobber
+
+          if [[ $(jq -r .isDraft <<< "$release") == true ]]; then
+            gh release upload "$RELEASE_TAG" dist/* --clobber
+            exit 0
+          fi
+
+          release_id=$(jq -r .databaseId <<< "$release")
+          assets=$(gh api --paginate --slurp "repos/$GH_REPO/releases/$release_id/assets")
+          missing=()
+          for file in dist/*; do
+            asset=$(jq -c --arg name "${file##*/}" 'first(.[][] | select(.name == $name)) // null' <<< "$assets")
+            if [[ $asset == null ]]; then
+              missing+=("$file")
+              continue
+            fi
+
+            digest=$(sha256sum -- "$file")
+            if [[ $(jq -r .digest <<< "$asset") != "sha256:${digest%% *}" ]]; then
+              printf 'Published asset differs from the build: %s\n' "${file##*/}" >&2
+              exit 1
+            fi
+          done
+
+          if (( ${#missing[@]} )); then
+            gh release upload "$RELEASE_TAG" "${missing[@]}"
+          fi
