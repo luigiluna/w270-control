@@ -185,6 +185,7 @@ function onConnected(info) {
 
 $("#btn-disconnect").addEventListener("click", async () => {
   await stopLive();
+  await stopSim();
   await invoke("disconnect").catch(() => {});
   backToConnect(() => t("conn.byUser"));
 });
@@ -192,6 +193,7 @@ $("#btn-disconnect").addEventListener("click", async () => {
 function backToConnect(msg) {
   state.info = null;
   liveOn = false; // the device is gone; don't send test_mode off later
+  stopSim(); // USB is a separate link, so release it explicitly
   selectTab("settings", { silent: true }); // a reconnect must not land on "Live test" with test mode off
   $("#view-app").hidden = true;
   $("#view-connect").hidden = false;
@@ -220,6 +222,7 @@ async function selectTab(name, { silent = false, focus = false } = {}) {
     if (on && focus) x.focus();
   });
   $$(".tabpane").forEach((p) => p.classList.toggle("active", p.id === "tab-" + name));
+  if (prev === "settings") stopSim();
   if (silent) return;
   if (prev === "live") await stopLive();
   if (name === "live") await startLive();
@@ -346,6 +349,86 @@ $("#btn-save-custom").addEventListener("click", async () => {
   toast(t("save.toast", { name }));
   renderPresets(false);
 });
+
+/* ============================ Simulation ============================ */
+// The settings above are gains for the effects a game sends over USB; without a game there is
+// nothing to feel. The backend plays the game's part (HID PID, see ffb.rs) while this is on.
+const sim = { on: false, fx: new Set(["spring", "damper", "friction", "inertia"]) };
+let simStatus = ["sim.off", null, false];
+
+function setSimStatus(key, vars = null, isErr = false) {
+  simStatus = [key, vars, isErr];
+  const el = $("#sim-status");
+  el.textContent = t(key, vars || undefined);
+  el.classList.toggle("err", isErr);
+}
+
+function renderSim() {
+  $("#sim-on").checked = sim.on;
+  $("#card-sim").classList.toggle("running", sim.on);
+  $$("#sim-fx button").forEach((b) => b.setAttribute("aria-pressed", sim.fx.has(b.dataset.fx)));
+  $$(".sim-kick button").forEach((b) => (b.disabled = !sim.on));
+}
+
+const simErr = (e) => (String(e) === "usb-not-found" ? t("sim.noUsb") : String(e));
+
+async function startSim() {
+  const sw = $("#sim-on");
+  sw.disabled = true;
+  setSimStatus("sim.starting");
+  try {
+    await invoke("sim_start", { effects: [...sim.fx] });
+    sim.on = true;
+    // the user left the tab or disconnected while it was starting
+    if (currentTab !== "settings" || !state.info) return stopSim();
+    setSimStatus("sim.running");
+  } catch (e) {
+    sim.on = false;
+    setSimStatus("sim.error", { err: simErr(e) }, true);
+  } finally {
+    sw.disabled = false;
+    renderSim();
+  }
+}
+
+async function stopSim() {
+  if (!sim.on) return;
+  sim.on = false;
+  renderSim();
+  setSimStatus("sim.off");
+  await invoke("sim_stop").catch(() => {});
+}
+
+// a failed USB write (cable pulled, game took over) ends the run instead of leaving a stale switch
+async function simFailed(e) {
+  await stopSim();
+  setSimStatus("sim.error", { err: simErr(e) }, true);
+}
+
+$("#sim-on").addEventListener("change", (e) => (e.target.checked ? startSim() : stopSim()));
+
+$$("#sim-fx button").forEach((b) =>
+  b.addEventListener("click", async () => {
+    const fx = b.dataset.fx;
+    const on = !sim.fx.has(fx);
+    on ? sim.fx.add(fx) : sim.fx.delete(fx);
+    renderSim();
+    if (!sim.on) return; // remembered for the next start
+    try {
+      await invoke("sim_effect", { effect: fx, on });
+    } catch (e) {
+      on ? sim.fx.delete(fx) : sim.fx.add(fx);
+      simFailed(e);
+    }
+  })
+);
+
+$$(".sim-kick button").forEach((b) =>
+  b.addEventListener("click", () => invoke("sim_kick", { dir: +b.dataset.dir }).catch(simFailed))
+);
+
+renderSim();
+setSimStatus(...simStatus);
 
 /* ============================ Presets ============================ */
 function loadCustom() {
@@ -662,6 +745,7 @@ I18N.onChange(() => {
   setScanStatus(...scanStatus);
   $$("input[type=range]").forEach(setRangeFill);
   $("#gear-now").textContent = gearLabel(lastGear);
+  setSimStatus(...simStatus);
   if (state.info) {
     renderPedals();
     renderPresets(false);
@@ -729,6 +813,8 @@ async function demoInvoke(cmd, args = {}) {
       try { x.send(); } catch {}
       return { presets: x.status === 200 ? JSON.parse(x.responseText) : [], source: "bundled" };
     }
+    case "sim_start": await wait(300); return;
+    case "sim_effect": case "sim_kick": case "sim_stop": return;
     case "test_mode":
       clearInterval(window.__demoT);
       if (args.on) {

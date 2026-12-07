@@ -1,4 +1,5 @@
 mod ble;
+mod ffb;
 mod presets;
 mod protocol;
 
@@ -19,6 +20,8 @@ struct AppState {
     conn: Mutex<Option<Conn>>,
     /// Incremented per connection, so a link-loss callback only clears its own connection.
     next_id: AtomicU64,
+    /// USB force feedback simulation, while it is on (see ffb.rs)
+    sim: std::sync::Mutex<Option<ffb::Sim>>,
 }
 
 struct Conn {
@@ -177,6 +180,36 @@ async fn test_mode(st: State<'_, AppState>, on: bool) -> Res<()> {
     w.set_test_mode(on).await
 }
 
+fn sim_slot(st: &AppState) -> std::sync::MutexGuard<'_, Option<ffb::Sim>> {
+    st.sim.lock().unwrap_or_else(|e| e.into_inner())
+}
+
+/// Starts the USB force feedback simulation with the given effects on.
+#[tauri::command(async)]
+fn sim_start(st: State<'_, AppState>, effects: Vec<ffb::Fx>) -> Res<()> {
+    let mut slot = sim_slot(&st);
+    *slot = None; // release a previous run before opening the device again
+    *slot = Some(ffb::Sim::start(&effects)?);
+    Ok(())
+}
+
+#[tauri::command(async)]
+fn sim_effect(st: State<'_, AppState>, effect: ffb::Fx, on: bool) -> Res<()> {
+    sim_slot(&st).as_mut().ok_or("Simulation is off")?.set(effect, on)
+}
+
+/// dir > 0 pushes right, dir < 0 pushes left.
+#[tauri::command(async)]
+fn sim_kick(st: State<'_, AppState>, dir: i8) -> Res<()> {
+    sim_slot(&st).as_mut().ok_or("Simulation is off")?.kick(dir)
+}
+
+#[tauri::command(async)]
+fn sim_stop(st: State<'_, AppState>) -> Res<()> {
+    *sim_slot(&st) = None; // Drop stops every effect and frees its slot
+    Ok(())
+}
+
 #[tauri::command]
 async fn factory_reset(st: State<'_, AppState>) -> Res<WheelInfo> {
     let (w, mode) = current(&st).await?;
@@ -211,7 +244,11 @@ pub fn run() {
             set_curve,
             test_mode,
             factory_reset,
-            load_presets
+            load_presets,
+            sim_start,
+            sim_effect,
+            sim_kick,
+            sim_stop
         ])
         .build(tauri::generate_context!())
         .expect("error while running tauri application")
@@ -220,6 +257,7 @@ pub fn run() {
                 // Leave test mode and drop the link cleanly; otherwise BlueZ/Windows may keep the
                 // wheel connected (and streaming telemetry) after the app is gone.
                 let st = app.state::<AppState>();
+                *sim_slot(&st) = None; // leave no simulated force running on the wheel
                 tauri::async_runtime::block_on(async {
                     let conn = st.conn.lock().await.take();
                     if let Some(c) = conn {

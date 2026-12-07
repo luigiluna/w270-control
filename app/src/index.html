@@ -121,6 +121,41 @@
           </div>
         </div>
       </div>
+
+      <div class="card sim" id="card-sim">
+        <div class="card-head">
+          <div>
+            <h2 data-i18n="sim.title">Simulation</h2>
+            <p class="card-desc" id="sim-desc" data-i18n="sim.desc">Sends effects over USB the way a game does, so you can feel the settings above without opening a game. Change them while it runs. Needs the USB cable plugged in.</p>
+          </div>
+          <label class="switch sim-switch">
+            <input type="checkbox" id="sim-on" role="switch" aria-describedby="sim-desc">
+            <span class="track" aria-hidden="true"><span class="thumb"></span></span>
+            <span data-i18n="sim.toggle">Simulate</span>
+          </label>
+        </div>
+        <div class="sim-body">
+          <div class="sim-group">
+            <span class="muted small" id="sim-fx-label" data-i18n="sim.effects">Effects</span>
+            <div class="chips sim-fx" id="sim-fx" role="group" aria-labelledby="sim-fx-label">
+              <button type="button" data-fx="spring" aria-pressed="true" data-i18n="fx.spring">Spring</button>
+              <button type="button" data-fx="damper" aria-pressed="true" data-i18n="fx.damper">Damper</button>
+              <button type="button" data-fx="friction" aria-pressed="true" data-i18n="fx.friction">Friction</button>
+              <button type="button" data-fx="inertia" aria-pressed="true" data-i18n="fx.inertia">Inertia</button>
+              <button type="button" data-fx="vibration" aria-pressed="false" data-i18n="sim.vibration">Vibration</button>
+            </div>
+          </div>
+          <div class="sim-group">
+            <span class="muted small" id="sim-kick-label" data-i18n="sim.kick">Push</span>
+            <div class="sim-kick" role="group" aria-labelledby="sim-kick-label">
+              <button type="button" class="btn" data-dir="-1" data-i18n="sim.left" disabled>← Left</button>
+              <button type="button" class="btn" data-dir="1" data-i18n="sim.right" disabled>Right →</button>
+            </div>
+          </div>
+        </div>
+        <p class="muted small sim-status" id="sim-status" role="status" aria-live="polite"></p>
+      </div>
+
       <div class="footer-actions">
         <button type="button" class="btn" id="btn-save-custom" data-i18n="settings.save">Save as profile…</button>
         <button type="button" class="btn danger-ghost" id="btn-reset"><span class="spinner" aria-hidden="true"></span><span data-i18n="settings.reset">Restore factory defaults</span></button>

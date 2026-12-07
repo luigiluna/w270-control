@@ -228,6 +228,19 @@ input[type=range]:disabled { cursor: default; opacity: .6; }
 .switch input:focus-visible + .track { outline: 2px solid var(--focus); outline-offset: 2px; }
 .switch input:disabled ~ * { opacity: .6; }
 
+/* simulation card: runs under the settings so the sliders stay in reach */
+.sim { margin-top: 18px; }
+.sim .card-head { margin-bottom: 12px; }
+.sim-switch { margin-top: 2px; flex: none; font-weight: 650; }
+.sim-body { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 14px 28px; }
+.sim-group { display: grid; gap: 6px; }
+.sim-fx { justify-content: flex-start; margin-top: 0; }
+.sim-kick { display: flex; gap: 8px; }
+.sim-kick .btn { padding: 6px 14px; font-size: 13px; }
+.sim-status { margin-top: 12px; min-height: 1.45em; }
+.sim-status.err { color: var(--danger); }
+.sim.running { border-color: color-mix(in srgb, var(--accent) 55%, var(--line)); }
+
 .footer-actions { display: flex; justify-content: space-between; gap: 12px; margin-top: 18px; }
 
 /* ---------- presets ---------- */
