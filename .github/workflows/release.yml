@@ -1,7 +1,6 @@
 name: Release
 
-# Builds the desktop app for Linux and Windows when a version tag is pushed (e.g. v0.1.0)
-# and attaches everything to a *draft* GitHub Release, to be reviewed and published by hand.
+# Manual runs produce downloadable test artifacts. Version tags also create a draft release.
 on:
   push:
     tags:
@@ -9,33 +8,64 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
   build:
+    name: Build ${{ matrix.name }}
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
         include:
-          - platform: ubuntu-22.04
-          - platform: windows-latest
+          - name: linux-x64
+            platform: ubuntu-22.04
+            bundles: deb,rpm,appimage
+          - name: windows-x64
+            platform: windows-2022
+            bundles: nsis,msi
     runs-on: ${{ matrix.platform }}
+    defaults:
+      run:
+        shell: bash
     steps:
       - uses: actions/checkout@v4
 
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+
+      - name: Check release versions
+        env:
+          RELEASE_TAG: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const pkg = JSON.parse(fs.readFileSync('app/package.json', 'utf8'));
+          const config = JSON.parse(fs.readFileSync('app/src-tauri/tauri.conf.json', 'utf8'));
+          const cargo = fs.readFileSync('app/src-tauri/Cargo.toml', 'utf8');
+          const rustVersion = cargo.match(/^version\s*=\s*"([^"]+)"/m)?.[1];
+          if (pkg.version !== config.version || pkg.version !== rustVersion) {
+            throw new Error('Versions in package.json, tauri.conf.json and Cargo.toml must match');
+          }
+          if (process.env.RELEASE_TAG && process.env.RELEASE_TAG !== `v${pkg.version}`) {
+            throw new Error(`Tag must be v${pkg.version}, received ${process.env.RELEASE_TAG}`);
+          }
+          NODE
+
       - name: Install Linux dependencies
-        if: matrix.platform == 'ubuntu-22.04'
+        if: runner.os == 'Linux'
         run: |
           sudo apt-get update
           sudo apt-get install -y \
             libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf \
             libdbus-1-dev libxdo-dev pkg-config build-essential file
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: lts/*
-          cache: npm
-          cache-dependency-path: app/package-lock.json
 
       - uses: dtolnay/rust-toolchain@stable
 
@@ -43,7 +73,7 @@ jobs:
         with:
           workspaces: app/src-tauri -> target
 
-      - name: Install frontend tooling (Tauri CLI)
+      - name: Install frontend tooling
         working-directory: app
         run: npm ci
 
@@ -51,32 +81,83 @@ jobs:
         working-directory: app/src-tauri
         run: cargo test --locked
 
-      - uses: tauri-apps/tauri-action@v0
+      - name: Build application and installers
+        working-directory: app
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          BUNDLES: ${{ matrix.bundles }}
+        run: npm run build -- --ci --bundles "$BUNDLES" -- --locked
+
+      - name: Collect Windows downloads
+        if: runner.os == 'Windows'
+        run: |
+          mkdir -p dist
+          cp app/src-tauri/target/release/bundle/nsis/*-setup.exe dist/
+          cp app/src-tauri/target/release/bundle/msi/*.msi dist/
+          cp app/src-tauri/target/release/w270-control.exe dist/W270-Control-windows-x64.exe
+
+      - name: Collect Linux downloads
+        if: runner.os == 'Linux'
+        run: |
+          mkdir -p dist
+          cp app/src-tauri/target/release/bundle/deb/*.deb dist/
+          cp app/src-tauri/target/release/bundle/rpm/*.rpm dist/
+          cp app/src-tauri/target/release/bundle/appimage/*.AppImage dist/
+          cp linux/install.sh linux/99-pcyes-w270.rules dist/
+
+      - uses: actions/upload-artifact@v7
         with:
-          projectPath: app
-          tagName: ${{ github.ref_name }}
-          releaseName: "W270 Control ${{ github.ref_name }}"
-          releaseBody: |
-            Instaladores do W270 Control para Linux (.deb, .rpm, .AppImage) e Windows (.msi, .exe).
+          name: w270-control-${{ matrix.name }}
+          path: dist/*
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
 
-            **Linux / force feedback:** baixe `install.sh` e `99-pcyes-w270.rules` e rode
-            `bash install.sh` (veja docs/linux-ffb.md). O app em si não é necessário para o FFB.
-          releaseDraft: true
-          prerelease: false
-
-  linux-extras:
-    # Attach the udev helper to the same draft release created above.
+  release:
+    name: Assemble draft release
     needs: build
-    if: startsWith(github.ref, 'refs/tags/')
+    if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-22.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
     steps:
-      - uses: actions/checkout@v4
-      - name: Upload install.sh and udev rule
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: w270-control-*
+          path: dist
+          merge-multiple: true
+
+      - name: Generate checksums
+        working-directory: dist
+        run: |
+          sha256sum -- * > ../SHA256SUMS.txt
+          mv ../SHA256SUMS.txt .
+
+      - name: Create or update draft release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          RELEASE_TAG: ${{ github.ref_name }}
+        shell: bash
         run: |
-          chmod +x linux/install.sh
-          gh release upload "${GITHUB_REF_NAME}" linux/install.sh linux/99-pcyes-w270.rules \
-            --repo "${GITHUB_REPOSITORY}" --clobber
+          cat > release-notes.md <<'NOTES'
+          ## Windows 10/11 (x64)
+          - **Recommended:** download `-setup.exe` to install the app and create shortcuts. `.msi` is also available.
+          - **No installation:** download `W270-Control-windows-x64.exe` and open it directly. Requires Microsoft Edge WebView2 Runtime.
+
+          ## Linux (x64)
+          - Debian / Ubuntu: `.deb`
+          - Fedora / openSUSE: `.rpm`
+          - Other distributions: `.AppImage` (make it executable before opening).
+          - Force feedback setup: download `install.sh` and `99-pcyes-w270.rules` into the same folder, then run `bash install.sh`.
+
+          Checksums are available in `SHA256SUMS.txt`.
+          NOTES
+
+          if gh release view "$RELEASE_TAG" --json isDraft > release-state.json; then
+            node -e "if (!require('./release-state.json').isDraft) throw new Error('Refusing to overwrite a published release')"
+          else
+            gh release create "$RELEASE_TAG" --verify-tag --draft \
+              --title "W270 Control $RELEASE_TAG" --notes-file release-notes.md
+          fi
+          gh release upload "$RELEASE_TAG" dist/* --clobber

@@ -62,7 +62,8 @@ Os instaladores ficam na página de **[Releases](https://github.com/luigiluna/w2
 
 | Sistema | Arquivo |
 |---|---|
-| Windows 10/11 | `.msi` ou `-setup.exe` |
+| Windows 10/11 (x64, instalador) | `-setup.exe` (recomendado) ou `.msi` |
+| Windows 10/11 (x64, sem instalação) | `W270-Control-windows-x64.exe` (requer WebView2) |
 | Debian / Ubuntu | `.deb` |
 | Fedora / openSUSE | `.rpm` |
 | Qualquer Linux | `.AppImage` |
@@ -120,6 +121,16 @@ A interface também abre num navegador comum, em **modo demonstração** (sem vo
 
 Releases são geradas pelo GitHub Actions ([`release.yml`](.github/workflows/release.yml)) a cada tag
 `v*`, como rascunho.
+
+Para lançar uma versão, mantenha a mesma versão em `app/package.json`, `app/package-lock.json`,
+`app/src-tauri/Cargo.toml`, `app/src-tauri/Cargo.lock` e `app/src-tauri/tauri.conf.json`,
+depois envie uma tag correspondente (por exemplo `v0.1.0`). O workflow testa e compila os dois
+sistemas e reúne em um único rascunho os instaladores, o executável direto do Windows,
+os scripts de FFB do Linux e `SHA256SUMS.txt`. Revise o rascunho e publique pelo GitHub Releases.
+
+Para gerar um build de teste, use **Actions → Release → Run workflow** em uma branch. Baixe
+`w270-control-windows-x64` ou `w270-control-linux-x64` nos artefatos da execução (disponíveis por
+14 dias). Execuções em branches não criam uma release.
 
 ### Estrutura
 

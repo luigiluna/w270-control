@@ -64,7 +64,8 @@ Installers will live on the **[Releases](https://github.com/luigiluna/w270-contr
 
 | System | File |
 |---|---|
-| Windows 10/11 | `.msi` or `-setup.exe` |
+| Windows 10/11 (x64, installer) | `-setup.exe` (recommended) or `.msi` |
+| Windows 10/11 (x64, no installation) | `W270-Control-windows-x64.exe` (requires WebView2) |
 | Debian / Ubuntu | `.deb` |
 | Fedora / openSUSE | `.rpm` |
 | Any Linux | `.AppImage` |
@@ -123,6 +124,16 @@ to jump straight to a tab.
 
 Releases are built by GitHub Actions ([`release.yml`](.github/workflows/release.yml)) for every
 `v*` tag, as drafts.
+
+To release, set the same version in `app/package.json`, `app/package-lock.json`,
+`app/src-tauri/Cargo.toml`, `app/src-tauri/Cargo.lock` and `app/src-tauri/tauri.conf.json`,
+then push a matching tag (for example `v0.1.0`). The workflow tests and builds both systems,
+then assembles one draft with the installers, the standalone Windows executable, the Linux
+FFB scripts and `SHA256SUMS.txt`. Review the draft and publish it from GitHub Releases.
+
+For a test build, use **Actions → Release → Run workflow** on a branch. Download
+`w270-control-windows-x64` or `w270-control-linux-x64` from the run's artifacts (kept for 14 days).
+Branch runs do not create a release.
 
 ### Layout
 
