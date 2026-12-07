@@ -53,6 +53,8 @@ sem o script.
 - **Perfis próprios**: salve os ajustes atuais com um nome, ou duplique um perfil oficial para usar como ponto de partida
 - **Curvas dos pedais** (acelerador, freio e embreagem), com predefinições e edição arrastando os pontos
 - **Teste ao vivo**: volante, pedais, câmbio H e botões em tempo real
+- **Simulação**: sinta os ajustes de força sem abrir um jogo (efeitos enviados pelo USB, com intensidade ajustável; é uma aproximação, já que cada jogo manda os seus próprios efeitos)
+- **Aparência**: skins Lilás (padrão) e Clássico, tema claro/escuro/sistema e explicações ao passar o mouse em cada ajuste
 - **Idiomas**: inglês (padrão) e português, com troca na hora; adicionar outro idioma é só criar um dicionário em `app/src/i18n.js`
 - **Linux**: FFB completo com o driver `hid-universal-pidff` e sem zona morta nos eixos
 

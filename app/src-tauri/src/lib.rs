@@ -186,11 +186,17 @@ fn sim_slot(st: &AppState) -> std::sync::MutexGuard<'_, Option<ffb::Sim>> {
 
 /// Starts the USB force feedback simulation with the given effects on.
 #[tauri::command(async)]
-fn sim_start(st: State<'_, AppState>, effects: Vec<ffb::Fx>) -> Res<()> {
+fn sim_start(st: State<'_, AppState>, effects: Vec<ffb::Fx>, strength: u8) -> Res<()> {
     let mut slot = sim_slot(&st);
     *slot = None; // release a previous run before opening the device again
-    *slot = Some(ffb::Sim::start(&effects)?);
+    *slot = Some(ffb::Sim::start(&effects, strength)?);
     Ok(())
+}
+
+/// Intensity of the simulated effects, 0..100.
+#[tauri::command(async)]
+fn sim_strength(st: State<'_, AppState>, strength: u8) -> Res<()> {
+    sim_slot(&st).as_mut().ok_or("Simulation is off")?.set_strength(strength)
 }
 
 #[tauri::command(async)]
@@ -248,6 +254,7 @@ pub fn run() {
             sim_start,
             sim_effect,
             sim_kick,
+            sim_strength,
             sim_stop
         ])
         .build(tauri::generate_context!())

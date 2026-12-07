@@ -4,6 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>W270 Control</title>
+  <!-- sets data-skin / data-theme on <html> before the first paint (no inline scripts under the CSP) -->
+  <script src="skin.js"></script>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -16,14 +18,43 @@
       </div>
     </div>
     <div class="top-actions">
-      <div class="lang" id="lang-switch" role="group" data-i18n-aria-label="lang.group" aria-label="Language"></div>
       <div class="conn" id="conn" role="status">
         <span class="dot" id="conn-dot" aria-hidden="true"></span>
         <div class="conn-text">
           <div class="conn-name" id="conn-name">Not connected</div>
           <div class="muted small" id="conn-meta">No wheel</div>
         </div>
+        <button type="button" class="info" id="conn-info" data-tip="tip.mode" data-i18n-aria-label="common.moreInfo" aria-label="More information" hidden></button>
         <button type="button" class="btn ghost small-btn" id="btn-disconnect" data-i18n="conn.disconnect" hidden>Disconnect</button>
+      </div>
+      <div class="appearance">
+        <button type="button" class="icon-btn" id="btn-appearance" aria-expanded="false" aria-controls="appearance-menu" data-i18n-aria-label="appearance.open" aria-label="Appearance and language" data-i18n-title="appearance.open" title="Appearance and language">
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.8-.8 1.8-1.7 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-1 .8-1.7 1.8-1.7H17a4 4 0 0 0 4-4c0-4.6-4-8.2-9-8.2Z"/><circle cx="7.5" cy="11.5" r="1.3"/><circle cx="10" cy="7.5" r="1.3"/><circle cx="14.5" cy="7.5" r="1.3"/><circle cx="17" cy="11" r="1.3"/></svg>
+        </button>
+        <div class="appearance-pop" id="appearance-menu" role="dialog" aria-labelledby="appearance-title" hidden>
+          <h2 class="pop-title" id="appearance-title" data-i18n="appearance.title">Appearance</h2>
+          <div class="pop-row">
+            <span class="pop-label" id="skin-label" data-i18n="skin.label">Skin</span>
+            <div class="seg" role="group" aria-labelledby="skin-label">
+              <button type="button" data-skin-choice="lilac" aria-pressed="false"><span class="swatch lilac" aria-hidden="true"></span><span data-i18n="skin.lilac">Lilac</span></button>
+              <button type="button" data-skin-choice="classic" aria-pressed="false"><span class="swatch classic" aria-hidden="true"></span><span data-i18n="skin.classic">Classic</span></button>
+            </div>
+          </div>
+          <div class="pop-row">
+            <span class="pop-label" id="theme-label" data-i18n="theme.label">Theme</span>
+            <div class="seg" role="group" aria-labelledby="theme-label">
+              <button type="button" data-theme-choice="system" aria-pressed="false" data-i18n="theme.system">System</button>
+              <button type="button" data-theme-choice="dark" aria-pressed="false" data-i18n="theme.dark">Dark</button>
+              <button type="button" data-theme-choice="light" aria-pressed="false" data-i18n="theme.light">Light</button>
+            </div>
+          </div>
+          <div class="pop-row">
+            <span class="pop-label" id="lang-label" data-i18n="lang.group">Language</span>
+            <div class="seg lang" id="lang-switch" role="group" aria-labelledby="lang-label"></div>
+          </div>
+          <div class="pop-sep" role="presentation"></div>
+          <button type="button" class="pop-item" id="btn-about" data-i18n="appearance.about">About W270 Control</button>
+        </div>
       </div>
     </div>
   </header>
@@ -39,9 +70,20 @@
       </svg>
       <h1 id="connect-title" data-i18n="connect.title">Connect your wheel</h1>
       <p class="muted lead" data-i18n="connect.lead">Make sure your computer's Bluetooth is on and close the phone app first. The wheel accepts only one connection at a time.</p>
+      <button type="button" class="btn primary big" id="btn-last" hidden><span class="spinner" aria-hidden="true"></span><span class="btn-last-text"><span id="btn-last-label"></span><small data-i18n="last.hint">Last used wheel</small></span></button>
       <button type="button" class="btn primary big" id="btn-scan"><span class="spinner" aria-hidden="true"></span><span data-i18n="connect.scan">Search for wheel</span></button>
       <div id="scan-status" class="muted small scan-status" role="status" aria-live="polite"></div>
       <ul id="found" class="found" data-i18n-aria-label="connect.devices" aria-label="Wheels found"></ul>
+      <details class="connect-help" id="connect-help">
+        <summary data-i18n="help.summary">Can't find your wheel?</summary>
+        <ul>
+          <li data-i18n="help.bt">Your computer's Bluetooth is on.</li>
+          <li data-i18n="help.phone">The phone app is closed (the wheel accepts only one connection).</li>
+          <li data-i18n="help.power">The wheel is powered on and close to the computer.</li>
+          <li data-i18n="help.linux">Linux: the bluetooth service is running (systemctl status bluetooth).</li>
+          <li data-i18n="help.windows">Windows: the computer has a Bluetooth Low Energy (BLE) capable adapter.</li>
+        </ul>
+      </details>
     </section>
   </main>
 
@@ -56,11 +98,12 @@
 
     <!-- Settings -->
     <section class="tabpane active" id="tab-settings" role="tabpanel" aria-labelledby="tabbtn-settings" tabindex="0">
+      <div class="profile-bar" id="profile-bar" hidden><span class="profile-chip" id="profile-chip"></span></div>
       <div class="grid-settings">
         <div class="card rotation" id="card-rotation">
           <div class="card-head">
             <div>
-              <h2 data-i18n="rot.title">Rotation</h2>
+              <div class="title-row"><h2 data-i18n="rot.title">Rotation</h2><button type="button" class="info" data-tip="tip.rot" data-i18n-aria-label="common.moreInfo" aria-label="More information"></button></div>
               <p class="card-desc" id="rot-desc" data-i18n="rot.desc">Lock-to-lock range. Use the same value you set in the game.</p>
             </div>
             <span class="sync" aria-hidden="true"><span class="spinner"></span><span data-i18n="common.saving">Saving…</span></span>
@@ -69,22 +112,38 @@
             <svg class="gauge" viewBox="0 0 240 200" aria-hidden="true">
               <path class="gauge-track" d="M40 170 A100 100 0 1 1 200 170" />
               <path class="gauge-fill" id="gauge-fill" d="M40 170 A100 100 0 1 1 200 170" />
+              <!-- one tick per 90° of wheel rotation (90…1080), longer at 90/360/720/1080; shown by the lilac skin -->
+              <g class="gauge-ticks">
+                <line class="major" x1="62.4" y1="153.2" x2="52.0" y2="161.0" />
+                <line x1="45.2" y1="128.4" x2="37.5" y2="130.3" />
+                <line x1="44.0" y1="97.6" x2="36.1" y2="96.3" />
+                <line class="major" x1="59.2" y1="71.5" x2="48.2" y2="64.5" />
+                <line x1="76.3" y1="46.6" x2="71.7" y2="40.0" />
+                <line x1="104.6" y1="34.6" x2="103.0" y2="26.7" />
+                <line x1="135.4" y1="34.6" x2="137.0" y2="26.7" />
+                <line class="major" x1="160.9" y1="50.7" x2="168.3" y2="40.0" />
+                <line x1="185.1" y1="68.8" x2="191.8" y2="64.5" />
+                <line x1="196.0" y1="97.6" x2="203.9" y2="96.3" />
+                <line x1="194.8" y1="128.4" x2="202.5" y2="130.3" />
+                <line class="major" x1="177.6" y1="153.2" x2="188.0" y2="161.0" />
+              </g>
             </svg>
             <div class="gauge-value" aria-hidden="true"><span id="angle-value">—</span><small>°</small></div>
           </div>
-          <input type="range" id="angle" min="90" max="1080" step="10" data-i18n-aria-label="rot.slider" aria-label="Rotation in degrees" aria-describedby="rot-desc">
+          <input type="range" id="angle" min="90" max="1080" step="10" data-i18n-aria-label="rot.slider" aria-label="Rotation in degrees" aria-describedby="rot-desc rot-note">
           <div class="scale" aria-hidden="true"><span>90°</span><span>1080°</span></div>
           <div class="chips" id="angle-chips" role="group" data-i18n-aria-label="rot.presets" aria-label="Common rotations">
             <button type="button" data-v="270" aria-pressed="false">270°</button><button type="button" data-v="360" aria-pressed="false">360°</button><button type="button" data-v="540" aria-pressed="false">540°</button>
             <button type="button" data-v="900" aria-pressed="false">900°</button><button type="button" data-v="1080" aria-pressed="false">1080°</button>
           </div>
+          <p class="rot-note" id="rot-note"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><circle cx="8" cy="8" r="6.6" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M8 7.2v4M8 4.9v.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span data-i18n="rot.note">Sets the range the game reads. The wheel doesn't stop at the limit: turn on soft lock in the game.</span></p>
         </div>
 
         <div class="col">
           <div class="card" id="card-ffb">
             <div class="card-head">
               <div>
-                <h2 data-i18n="ffb.title">Force feedback</h2>
+                <div class="title-row"><h2 data-i18n="ffb.title">Force feedback</h2><button type="button" class="info" data-tip="tip.ffb" data-i18n-aria-label="common.moreInfo" aria-label="More information"></button></div>
                 <p class="card-desc" id="ffb-desc" data-i18n="ffb.desc">Overall limit on how much force the game can ask from the motor.</p>
               </div>
               <span class="sync" aria-hidden="true"><span class="spinner"></span><span data-i18n="common.saving">Saving…</span></span>
@@ -93,17 +152,20 @@
               <input type="range" id="ffb" min="0" max="100" step="1" data-i18n-aria-label="ffb.slider" aria-label="Force feedback strength" aria-describedby="ffb-desc">
               <output id="ffb-out" for="ffb">—</output>
             </div>
-            <label class="switch">
-              <input type="checkbox" id="reverse" role="switch">
-              <span class="track" aria-hidden="true"><span class="thumb"></span></span>
-              <span data-i18n="ffb.reverse">Reverse force direction</span>
-            </label>
+            <div class="switch-row">
+              <label class="switch">
+                <input type="checkbox" id="reverse" role="switch" disabled>
+                <span class="track" aria-hidden="true"><span class="thumb"></span></span>
+                <span data-i18n="ffb.reverse">Reverse force direction</span>
+              </label>
+              <button type="button" class="info" data-tip="tip.reverse" data-i18n-aria-label="common.moreInfo" aria-label="More information"></button>
+            </div>
           </div>
 
           <div class="card" id="card-forces">
             <div class="card-head">
               <div>
-                <h2 data-i18n="fx.title">Game effects</h2>
+                <div class="title-row"><h2 data-i18n="fx.title">Game effects</h2><button type="button" class="info" data-tip="tip.fx" data-i18n-aria-label="common.moreInfo" aria-label="More information"></button></div>
                 <p class="card-desc" data-i18n="fx.desc">How strongly the wheel plays each type of effect the game sends.</p>
               </div>
               <span class="sync" aria-hidden="true"><span class="spinner"></span><span data-i18n="common.saving">Saving…</span></span>
@@ -125,7 +187,7 @@
       <div class="card sim" id="card-sim">
         <div class="card-head">
           <div>
-            <h2 data-i18n="sim.title">Simulation</h2>
+            <div class="title-row"><h2 data-i18n="sim.title">Simulation</h2><button type="button" class="badge tip-badge" data-tip="tip.sim.approx"><span aria-hidden="true">≈ </span><span data-i18n="sim.approx">Approximation</span></button><span class="sim-live" id="sim-live" hidden><span class="sim-live-dot" aria-hidden="true"></span><span data-i18n="sim.active">Simulating</span></span></div>
             <p class="card-desc" id="sim-desc" data-i18n="sim.desc">Sends effects over USB the way a game does, so you can feel the settings above without opening a game. Change them while it runs. Needs the USB cable plugged in.</p>
           </div>
           <label class="switch sim-switch">
@@ -135,18 +197,24 @@
           </label>
         </div>
         <div class="sim-body">
+          <div class="sim-group sim-strength">
+            <label class="muted small" for="sim-strength" id="sim-strength-label" data-i18n="sim.strength">Intensity</label>
+            <div class="slider-row"><input type="range" id="sim-strength" min="10" max="100" step="5" value="60" aria-describedby="sim-strength-desc sim-strength-warn"><output id="sim-strength-out" for="sim-strength">60</output></div>
+            <span class="muted small" id="sim-strength-desc" data-i18n="sim.strength.desc">How hard the simulated game asks. Real games rarely ask for 100%.</span>
+            <p class="sim-warn" id="sim-strength-warn" role="status" aria-live="polite" hidden><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M8 1.8 15 14H1z" fill="currentColor" opacity=".18"/><path d="M8 1.8 15 14H1zM8 6.2v3.6M8 11.6v.4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/></svg><span data-i18n="sim.strength.warn">Careful: above 80% the wheel can jerk hard. Keep a firm grip on the rim and your hands clear of the spokes.</span></p>
+          </div>
           <div class="sim-group">
-            <span class="muted small" id="sim-fx-label" data-i18n="sim.effects">Effects</span>
+            <div class="label-row"><span class="muted small" id="sim-fx-label" data-i18n="sim.effects">Effects</span><button type="button" class="info" data-tip="tip.sim.effects" data-i18n-aria-label="common.moreInfo" aria-label="More information"></button></div>
             <div class="chips sim-fx" id="sim-fx" role="group" aria-labelledby="sim-fx-label">
               <button type="button" data-fx="spring" aria-pressed="true" data-i18n="fx.spring">Spring</button>
               <button type="button" data-fx="damper" aria-pressed="true" data-i18n="fx.damper">Damper</button>
               <button type="button" data-fx="friction" aria-pressed="true" data-i18n="fx.friction">Friction</button>
               <button type="button" data-fx="inertia" aria-pressed="true" data-i18n="fx.inertia">Inertia</button>
-              <button type="button" data-fx="vibration" aria-pressed="false" data-i18n="sim.vibration">Vibration</button>
+              <button type="button" data-fx="vibration" aria-pressed="false" data-tip="tip.sim.vibration" data-tip-mode="hover" data-i18n="sim.vibration">Vibration</button>
             </div>
           </div>
           <div class="sim-group">
-            <span class="muted small" id="sim-kick-label" data-i18n="sim.kick">Push</span>
+            <div class="label-row"><span class="muted small" id="sim-kick-label" data-i18n="sim.kick">Push</span><button type="button" class="info" data-tip="tip.sim.kick" data-i18n-aria-label="common.moreInfo" aria-label="More information"></button></div>
             <div class="sim-kick" role="group" aria-labelledby="sim-kick-label">
               <button type="button" class="btn" data-dir="-1" data-i18n="sim.left" disabled>← Left</button>
               <button type="button" class="btn" data-dir="1" data-i18n="sim.right" disabled>Right →</button>
@@ -169,8 +237,8 @@
       </div>
       <div class="preset-grid" id="custom-grid"></div>
       <div class="section-head">
-        <h2 data-i18n="presets.official">Official profiles</h2>
-        <span class="badge" id="preset-source"></span>
+        <h2 data-i18n="presets.official">Official profiles</h2><button type="button" class="info" data-tip="tip.presets" data-i18n-aria-label="common.moreInfo" aria-label="More information"></button>
+        <button type="button" class="badge tip-badge" id="preset-source"></button>
       </div>
       <div class="preset-grid" id="preset-grid"></div>
     </section>
@@ -219,11 +287,44 @@
           <div class="buttons" id="live-buttons" aria-hidden="true"></div>
         </div>
       </div>
-      <p class="muted small note" data-i18n="live.note">Test mode stays on only while this tab is open.</p>
+      <p class="muted small note"><span data-i18n="live.note">Test mode stays on only while this tab is open.</span> <button type="button" class="info" data-tip="tip.live" data-i18n-aria-label="common.moreInfo" aria-label="More information"></button></p>
     </section>
   </main>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="sr-only" id="sr-status" role="status" aria-live="polite"></div>
+
+  <!-- "⋯" menu of a custom profile card; lives outside the card so the card has no nested controls -->
+  <div class="card-menu" id="card-menu" role="menu" hidden>
+    <button type="button" role="menuitem" tabindex="-1" data-act="rename" data-i18n="menu.rename">Rename</button>
+    <button type="button" role="menuitem" tabindex="-1" data-act="update" data-i18n="menu.update">Update with current settings</button>
+    <button type="button" role="menuitem" tabindex="-1" data-act="delete" class="danger" data-i18n="menu.delete">Delete</button>
+  </div>
+
+  <dialog id="dlg-about" class="about" aria-labelledby="about-name">
+    <form method="dialog">
+      <div class="about-head">
+        <img src="icon.svg" alt="" class="about-icon">
+        <div>
+          <h3 id="about-name">W270 Control</h3>
+          <p class="muted small" id="about-version"></p>
+        </div>
+      </div>
+      <p class="about-desc" data-i18n="about.desc">Free, open-source configurator for the PCYES W270 and other PXN and Lite Star wheels.</p>
+      <dl class="about-info">
+        <dt data-i18n="about.source">Source code</dt>
+        <dd><a href="https://github.com/luigiluna/w270-control" target="_blank" rel="noopener noreferrer">github.com/luigiluna/w270-control</a></dd>
+        <dt data-i18n="about.releases">Downloads and updates</dt>
+        <dd><a href="https://github.com/luigiluna/w270-control/releases" target="_blank" rel="noopener noreferrer">github.com/luigiluna/w270-control/releases</a></dd>
+        <dt data-i18n="about.license">License</dt>
+        <dd>GPL-3.0-or-later</dd>
+      </dl>
+      <p class="muted small" data-i18n="about.disclaimer">Independent project, with no affiliation to PCYES, PXN or Lite Star. Brand names belong to their owners.</p>
+      <menu>
+        <button value="close" class="btn primary" id="about-close" data-i18n="common.close">Close</button>
+      </menu>
+    </form>
+  </dialog>
 
   <dialog id="dlg" aria-labelledby="dlg-title" aria-describedby="dlg-body">
     <form method="dialog">
@@ -239,6 +340,8 @@
   </dialog>
 
   <script src="i18n.js"></script>
+  <script src="appearance.js"></script>
+  <script src="tooltip.js"></script>
   <script src="main.js"></script>
 </body>
 </html>

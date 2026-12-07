@@ -25,14 +25,96 @@ const state = {
 
 /* ============================ UI helpers ============================ */
 let toastTimer;
-function toast(msg, isErr = false, ms = isErr ? 5000 : 1800) {
+// action = { label, onClick } adds a button (e.g. "Undo"); the toast then stays while hovered or focused
+function toast(msg, isErr = false, ms = isErr ? 5000 : 1800, action = null) {
   const el = $("#toast");
-  el.textContent = msg;
+  el.replaceChildren(Object.assign(document.createElement("span"), { className: "toast-msg", textContent: msg }));
+  if (action) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "toast-action";
+    b.textContent = action.label;
+    b.onclick = () => {
+      hideToast();
+      action.onClick();
+    };
+    el.append(b);
+  }
   el.classList.toggle("err", isErr);
+  el.classList.toggle("has-action", !!action);
   el.setAttribute("role", isErr ? "alert" : "status");
   el.classList.add("show");
+  el.dataset.ms = ms;
+  armToast(ms);
+}
+function armToast(ms) {
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => el.classList.remove("show"), ms);
+  toastTimer = setTimeout(hideToast, ms);
+}
+function hideToast() {
+  clearTimeout(toastTimer);
+  const el = $("#toast");
+  // don't strand keyboard focus on a button that is about to vanish
+  if (el.contains(document.activeElement)) document.activeElement.blur();
+  el.classList.remove("show");
+}
+{
+  const el = $("#toast");
+  const pause = () => el.classList.contains("has-action") && clearTimeout(toastTimer);
+  const resume = () => el.classList.contains("show") && el.classList.contains("has-action") && !el.matches(":hover, :focus-within") && armToast(2500);
+  el.addEventListener("mouseenter", pause);
+  el.addEventListener("focusin", pause);
+  el.addEventListener("mouseleave", resume);
+  el.addEventListener("focusout", () => setTimeout(resume));
+  el.addEventListener("keydown", (e) => e.key === "Escape" && hideToast());
+}
+
+// for screen readers: the inline "Saved" indicators are aria-hidden
+function announce(msg) {
+  const el = $("#sr-status");
+  el.textContent = "";
+  setTimeout(() => (el.textContent = msg), 50);
+}
+
+// "Saving…" (while .sending) → "Saved ✓" for a moment → fades out
+const savedTimers = new WeakMap();
+function flashSaved(card, what) {
+  clearTimeout(savedTimers.get(card));
+  card.classList.add("saved", "saved-show");
+  savedTimers.set(card, setTimeout(() => {
+    card.classList.remove("saved-show");
+    savedTimers.set(card, setTimeout(() => card.classList.remove("saved"), 400));
+  }, 1500));
+  if (what) announce(t("saved.sr", { what }));
+}
+$$(".sync").forEach((s) => s.insertAdjacentHTML("beforeend", `<span class="sync-done"><span class="sync-check" aria-hidden="true">✓</span> <span data-i18n="saved">Saved</span></span>`));
+
+/* Backend errors → human messages. Strings come from ble.rs, lib.rs and ffb.rs (plus btleplug/OS
+   text passed through); anything unknown is shown as-is. */
+const ERRORS = [
+  [/^usb-not-found$/, "sim.noUsb"],
+  [/^No Bluetooth adapter found/i, "err.noAdapter"],
+  [/powered off|radio is (off|disabled)|adapter is (off|not powered)|bluetooth is (off|disabled)/i, "err.btOff"],
+  [/^Wheel not found/i, "err.notFound"],
+  [/^Could not connect/i, "err.connect"],
+  [/characteristic \(ffe\d\) not found/i, "err.notW270"],
+  [/^The wheel did not answer/i, "err.noAnswer"],
+  [/^Wheel not connected/i, "err.notConnected"],
+  [/^The connection to the wheel dropped/i, "err.dropped"],
+  [/^(Unexpected reply|Invalid state reply)/i, "err.badReply"],
+  [/^Simulation is off/i, "err.simOff"],
+  [/no free force feedback slots/i, "err.ffbSlots"],
+  [/^USB: (.*)$/s, "err.usb"],
+  [/timed? ?out/i, "err.timeout"],
+  [/permission denied|access (is )?denied|not permitted|unauthori[sz]ed/i, "err.permission"],
+];
+function errMsg(e) {
+  const raw = String(e?.message ?? e);
+  for (const [re, key] of ERRORS) {
+    const m = raw.match(re);
+    if (m) return t(key, { detail: m[1] ?? raw });
+  }
+  return raw;
 }
 
 function dialog({ title, body = "", input = null, placeholder = "", ok = t("common.ok"), danger = false }) {
@@ -64,7 +146,7 @@ async function call(cmd, args, okMsg) {
     if (okMsg) toast(okMsg);
     return r;
   } catch (e) {
-    toast(String(e), true);
+    toast(errMsg(e), true);
     throw e;
   }
 }
@@ -104,6 +186,7 @@ function renderConn() {
   $("#conn-name").textContent = txt(name);
   $("#conn-meta").textContent = txt(meta);
   $("#btn-disconnect").hidden = kind !== "on";
+  $("#conn-info").hidden = kind !== "on";
 }
 const setDisconnected = () => setConn("", () => t("conn.disconnected"), () => t("conn.none"));
 
@@ -116,23 +199,72 @@ function setScanStatus(msg, isErr = false) {
 }
 
 /* ============================ Connect ============================ */
-$("#btn-scan").addEventListener("click", scan);
+$("#btn-scan").addEventListener("click", () => scan());
 
-async function scan() {
-  const btn = $("#btn-scan");
-  btn.disabled = true;
-  btn.classList.add("is-busy");
+// last wheel that connected, so the next start can skip the search
+const LAST_KEY = "w270.lastWheel";
+function loadLast() {
+  try {
+    const v = JSON.parse(localStorage.getItem(LAST_KEY) || "null");
+    return v && v.id ? v : null;
+  } catch {
+    return null;
+  }
+}
+function saveLast(v) {
+  try {
+    localStorage.setItem(LAST_KEY, JSON.stringify(v));
+  } catch {}
+}
+const shortName = (n) => String(n || "").replace(/^FFB WHEEL\s*/i, "") || n;
+function renderLast() {
+  const last = loadLast();
+  $("#btn-last").hidden = !last;
+  if (last) $("#btn-last-label").textContent = t("last.connect", { name: shortName(last.name) });
+  // one primary action at a time
+  $("#btn-scan").classList.toggle("primary", !last);
+}
+$("#btn-last").addEventListener("click", connectLast);
+
+function setConnectBusy(on, btn) {
+  for (const b of [$("#btn-last"), $("#btn-scan")]) b.disabled = on;
+  btn?.classList.toggle("is-busy", on);
+}
+
+// Connect straight to the remembered id. The OS may not know the device until a scan has seen it
+// ("Wheel not found — please scan again"), so on failure search and pick that id automatically.
+async function connectLast() {
+  const last = loadLast();
+  if (!last) return;
+  const btn = $("#btn-last");
+  setConnectBusy(true, btn);
   $("#found").innerHTML = "";
-  setScanStatus(() => t("connect.scanning"));
+  setScanStatus(() => t("conn.connecting"));
+  let ok = false;
+  try {
+    ok = await connect(last.id, { quiet: true });
+  } finally {
+    setConnectBusy(false, btn);
+  }
+  if (!ok) await scan({ preferId: last.id, msg: () => t("last.failed", { name: last.name }) });
+}
+
+async function scan({ preferId = null, msg = null } = {}) {
+  const btn = $("#btn-scan");
+  setConnectBusy(true, btn);
+  $("#found").innerHTML = "";
+  setScanStatus(msg || (() => t("connect.scanning")));
   setConn("busy", () => t("conn.searching"), "Bluetooth");
   try {
     const list = await invoke("scan");
     if (!list.length) {
       setScanStatus(() => t("connect.none"));
       setDisconnected();
+      $("#connect-help").open = true;
       return;
     }
-    setScanStatus(() => t(list.length === 1 ? "conn.connecting" : "connect.pick"));
+    const preferred = preferId && list.find((d) => d.id === preferId);
+    setScanStatus(() => t(list.length === 1 || preferred ? "conn.connecting" : "connect.pick"));
     for (const d of list) {
       const li = document.createElement("li");
       li.innerHTML = `<div><b></b><div class="muted small"></div></div><button type="button" class="btn primary" data-i18n="connect.connect"></button>`;
@@ -142,26 +274,32 @@ async function scan() {
       I18N.apply(li);
       $("#found").append(li);
     }
-    if (list.length === 1) await connect(list[0].id);
+    if (preferred || list.length === 1) await connect((preferred || list[0]).id);
   } catch (e) {
-    setScanStatus(String(e), true);
+    setScanStatus(() => errMsg(e), true);
     setDisconnected();
+    $("#connect-help").open = true;
   } finally {
-    btn.disabled = false;
-    btn.classList.remove("is-busy");
+    setConnectBusy(false, btn);
   }
 }
 
-async function connect(id) {
+// quiet: the caller handles a failure (no error status/toast); returns whether it connected
+async function connect(id, { quiet = false } = {}) {
   setConn("busy", () => t("conn.connecting"), id);
   $$("#found button").forEach((b) => (b.disabled = true));
   try {
     const info = await invoke("connect", { id });
+    saveLast({ id, name: shortName(info.name) });
     onConnected(info);
+    return true;
   } catch (e) {
     setDisconnected();
-    setScanStatus(String(e), true);
-    toast(String(e), true);
+    if (!quiet) {
+      setScanStatus(() => errMsg(e), true);
+      toast(errMsg(e), true);
+    }
+    return false;
   } finally {
     $$("#found button").forEach((b) => (b.disabled = false));
   }
@@ -200,6 +338,7 @@ function backToConnect(msg) {
   $("#found").innerHTML = "";
   setScanStatus(msg || "");
   setDisconnected();
+  renderLast();
 }
 
 listen("disconnected", () => {
@@ -239,7 +378,7 @@ $(".tabs").addEventListener("keydown", (e) => {
 });
 
 /* ============================ Settings ============================ */
-const GAUGE_LEN = 471; // approx length of the 270° arc (r=100)
+const GAUGE_LEN = 443; // length of the gauge arc (r=100, ~254°); the 90° ticks in index.html assume it
 const gaugeFill = $("#gauge-fill");
 gaugeFill.style.strokeDasharray = GAUGE_LEN;
 
@@ -264,6 +403,8 @@ function showSettings(s) {
   set("ffb", s.ffb);
   $("#reverse").checked = s.reverse;
   for (const k of ["spring", "damper", "friction", "inertia"]) set(k, s[k]);
+  renderProfileChip();
+  syncSim(); // reverse may have changed (factory reset, failed write): pause or resume effects
 }
 
 // On a failed write the controls snap back to what the wheel still has.
@@ -288,8 +429,10 @@ $$("#angle-chips button").forEach((b) =>
 
 async function sendAngle(a) {
   try {
-    await withBusy($("#card-rotation"), () => call("set_angle", { angle: a }, t("rot.toast", { v: a })));
+    await withBusy($("#card-rotation"), () => call("set_angle", { angle: a }));
     state.settings.angle = a;
+    flashSaved($("#card-rotation"), t("rot.toast", { v: a }));
+    renderProfileChip();
   } catch {
     revertSettings();
   }
@@ -303,14 +446,31 @@ for (const id of ["ffb", "spring", "damper", "friction", "inertia"]) {
   });
   el.addEventListener("change", () => (id === "ffb" ? sendFfb() : sendForces()));
 }
-$("#reverse").addEventListener("change", sendFfb);
+// Reverse flips every force, including the ones the wheel computes from its own position
+// (spring, damper, friction, inertia). Flipped, those push away from center instead of toward it,
+// so the rim runs to the end stop at full force. Confirm first, and keep the simulation from
+// playing them while reverse is on.
+$("#reverse").addEventListener("change", async (e) => {
+  if (e.target.checked) {
+    const ok = await dialog({ title: t("reverse.title"), body: t("reverse.body"), ok: t("reverse.ok"), danger: true });
+    if (!ok) {
+      e.target.checked = false;
+      return;
+    }
+    await syncSim(true); // stop them before the wheel flips them
+  }
+  await sendFfb();
+  await syncSim(); // resume them if reverse ended up off (turned off, or the write failed)
+});
 
 async function sendFfb() {
   const ffb = +$("#ffb").value;
   const reverse = $("#reverse").checked;
   try {
-    await withBusy($("#card-ffb"), () => call("set_ffb", { ffb, reverse }, t(reverse ? "ffb.toastReversed" : "ffb.toast", { v: ffb })));
+    await withBusy($("#card-ffb"), () => call("set_ffb", { ffb, reverse }));
     Object.assign(state.settings, { ffb, reverse });
+    flashSaved($("#card-ffb"), t(reverse ? "ffb.toastReversed" : "ffb.toast", { v: ffb }));
+    renderProfileChip();
   } catch {
     revertSettings();
   }
@@ -319,8 +479,10 @@ async function sendFfb() {
 async function sendForces() {
   const forces = Object.fromEntries(["spring", "damper", "friction", "inertia"].map((k) => [k, +$("#" + k).value]));
   try {
-    await withBusy($("#card-forces"), () => call("set_forces", { forces }, t("fx.toast")));
+    await withBusy($("#card-forces"), () => call("set_forces", { forces }));
     Object.assign(state.settings, forces);
+    flashSaved($("#card-forces"), t("fx.toast"));
+    renderProfileChip();
   } catch {
     revertSettings();
   }
@@ -333,6 +495,7 @@ $("#btn-reset").addEventListener("click", async () => {
   btn.disabled = true;
   try {
     const info = await withBusy(btn, () => call("factory_reset", undefined, t("reset.toast")), "is-busy");
+    setActiveProfile(null); // factory values aren't a profile
     onConnected(info);
   } catch {
     /* toast already shown */
@@ -344,8 +507,10 @@ $("#btn-reset").addEventListener("click", async () => {
 $("#btn-save-custom").addEventListener("click", async () => {
   const name = await dialog({ title: t("save.title"), body: t("save.body"), input: "", placeholder: t("save.placeholder"), ok: t("save.ok") });
   if (!name) return;
-  state.custom.push({ id: "c" + Date.now(), name, settings: { ...state.settings } });
+  const id = "c" + Date.now();
+  state.custom.push({ id, name, settings: { ...state.settings } });
   saveCustom();
+  setActiveProfile({ id, name, settings: { ...state.settings } });
   toast(t("save.toast", { name }));
   renderPresets(false);
 });
@@ -353,7 +518,17 @@ $("#btn-save-custom").addEventListener("click", async () => {
 /* ============================ Simulation ============================ */
 // The settings above are gains for the effects a game sends over USB; without a game there is
 // nothing to feel. The backend plays the game's part (HID PID, see ffb.rs) while this is on.
-const sim = { on: false, fx: new Set(["spring", "damper", "friction", "inertia"]) };
+// fx: what the user picked; running: what the wheel is actually playing right now
+const sim = { on: false, fx: new Set(["spring", "damper", "friction", "inertia"]), running: new Set(), strength: loadSimStrength() };
+function loadSimStrength() {
+  const v = parseInt(localStorage.getItem("w270.simStrength"), 10);
+  return v >= 10 && v <= 100 ? v : 60; // full strength felt much harsher than games
+}
+// effects the wheel derives from its own position; unstable when the force is reversed
+const POSITIONAL = ["spring", "damper", "friction", "inertia"];
+const isReversed = () => !!state.settings?.reverse;
+const simWanted = (reversed = isReversed()) => [...sim.fx].filter((fx) => !(reversed && POSITIONAL.includes(fx)));
+const simRunningStatus = () => setSimStatus(isReversed() ? "sim.reversePaused" : "sim.running");
 let simStatus = ["sim.off", null, false];
 
 function setSimStatus(key, vars = null, isErr = false) {
@@ -363,25 +538,49 @@ function setSimStatus(key, vars = null, isErr = false) {
   el.classList.toggle("err", isErr);
 }
 
+const SIM_TRIED_KEY = "w270.simTried";
+function simTried() {
+  try {
+    return localStorage.getItem(SIM_TRIED_KEY) === "1";
+  } catch {
+    return true; // no storage: don't nag every time
+  }
+}
 function renderSim() {
   $("#sim-on").checked = sim.on;
   $("#card-sim").classList.toggle("running", sim.on);
-  $$("#sim-fx button").forEach((b) => b.setAttribute("aria-pressed", sim.fx.has(b.dataset.fx)));
+  // a soft pulse invites a first try; it stops for good once the simulation has run once
+  $("#card-sim").classList.toggle("sim-invite", !sim.on && !simTried());
+  $$("#sim-fx button").forEach((b) => {
+    b.setAttribute("aria-pressed", sim.fx.has(b.dataset.fx));
+    b.disabled = isReversed() && POSITIONAL.includes(b.dataset.fx);
+  });
   $$(".sim-kick button").forEach((b) => (b.disabled = !sim.on));
+  // "● Simulating" in the card head, plus a dot on the Settings tab (described by the same text)
+  $("#sim-live").hidden = !sim.on;
+  const tabBtn = $("#tabbtn-settings");
+  tabBtn.classList.toggle("sim-on", sim.on);
+  if (sim.on) tabBtn.setAttribute("aria-describedby", "sim-live");
+  else tabBtn.removeAttribute("aria-describedby");
 }
 
-const simErr = (e) => (String(e) === "usb-not-found" ? t("sim.noUsb") : String(e));
+const simErr = errMsg; // maps "usb-not-found" and the other known backend errors
 
 async function startSim() {
   const sw = $("#sim-on");
   sw.disabled = true;
   setSimStatus("sim.starting");
   try {
-    await invoke("sim_start", { effects: [...sim.fx] });
+    const effects = simWanted();
+    await invoke("sim_start", { effects, strength: sim.strength });
     sim.on = true;
+    try {
+      localStorage.setItem(SIM_TRIED_KEY, "1");
+    } catch {}
+    sim.running = new Set(effects);
     // the user left the tab or disconnected while it was starting
     if (currentTab !== "settings" || !state.info) return stopSim();
-    setSimStatus("sim.running");
+    simRunningStatus();
   } catch (e) {
     sim.on = false;
     setSimStatus("sim.error", { err: simErr(e) }, true);
@@ -394,6 +593,7 @@ async function startSim() {
 async function stopSim() {
   if (!sim.on) return;
   sim.on = false;
+  sim.running.clear();
   renderSim();
   setSimStatus("sim.off");
   await invoke("sim_stop").catch(() => {});
@@ -407,21 +607,69 @@ async function simFailed(e) {
 
 $("#sim-on").addEventListener("change", (e) => (e.target.checked ? startSim() : stopSim()));
 
-$$("#sim-fx button").forEach((b) =>
-  b.addEventListener("click", async () => {
-    const fx = b.dataset.fx;
-    const on = !sim.fx.has(fx);
-    on ? sim.fx.add(fx) : sim.fx.delete(fx);
-    renderSim();
-    if (!sim.on) return; // remembered for the next start
-    try {
-      await invoke("sim_effect", { effect: fx, on });
-    } catch (e) {
-      on ? sim.fx.delete(fx) : sim.fx.add(fx);
-      simFailed(e);
+// Brings what the wheel plays in line with the user's picks and the reverse setting.
+async function syncSim(reversed = isReversed()) {
+  renderSim();
+  if (!sim.on) return;
+  const want = new Set(simWanted(reversed));
+  try {
+    for (const fx of [...POSITIONAL, "vibration"]) {
+      if (want.has(fx) === sim.running.has(fx)) continue;
+      await invoke("sim_effect", { effect: fx, on: want.has(fx) });
+      want.has(fx) ? sim.running.add(fx) : sim.running.delete(fx);
     }
+    setSimStatus(reversed ? "sim.reversePaused" : "sim.running");
+  } catch (e) {
+    await simFailed(e);
+  }
+}
+
+$$("#sim-fx button").forEach((b) =>
+  b.addEventListener("click", () => {
+    const fx = b.dataset.fx;
+    sim.fx.has(fx) ? sim.fx.delete(fx) : sim.fx.add(fx);
+    syncSim(); // when off, the pick is remembered for the next start
   })
 );
+
+// Intensity: applied live while dragging, one USB update in flight at a time
+const simStrengthEl = $("#sim-strength");
+let strengthSending = false, strengthDirty = false;
+async function sendSimStrength() {
+  if (!sim.on) return;
+  if (strengthSending) return void (strengthDirty = true);
+  strengthSending = true;
+  try {
+    do {
+      strengthDirty = false;
+      await invoke("sim_strength", { strength: sim.strength });
+    } while (strengthDirty && sim.on);
+  } catch (e) {
+    simFailed(e);
+  } finally {
+    strengthSending = false;
+  }
+}
+const SIM_STRENGTH_WARN = 80; // above this the rim can jerk hard
+function showSimStrength() {
+  simStrengthEl.value = sim.strength;
+  $("#sim-strength-out").textContent = sim.strength;
+  setRangeFill(simStrengthEl);
+  const hot = sim.strength > SIM_STRENGTH_WARN;
+  $("#card-sim").classList.toggle("strength-hot", hot);
+  $("#sim-strength-warn").hidden = !hot;
+}
+simStrengthEl.addEventListener("input", () => {
+  sim.strength = +simStrengthEl.value;
+  showSimStrength();
+  sendSimStrength();
+});
+simStrengthEl.addEventListener("change", () => {
+  try {
+    localStorage.setItem("w270.simStrength", sim.strength);
+  } catch {}
+});
+showSimStrength();
 
 $$(".sim-kick button").forEach((b) =>
   b.addEventListener("click", () => invoke("sim_kick", { dir: +b.dataset.dir }).catch(simFailed))
@@ -485,22 +733,22 @@ function presetCard(p, custom) {
   apply.setAttribute("aria-description", vals.join(", "));
   apply.onclick = () => applyPreset(p, card);
   card.append(apply);
-  if (sameSettings(s, state.settings)) card.insertAdjacentHTML("beforeend", `<span class="current">${escapeHtml(t("presets.current"))}</span>`);
+  if (sameSettings(s, state.settings)) card.insertAdjacentHTML("beforeend", `<button type="button" class="current" data-tip="tip.current">${escapeHtml(t("presets.current"))}</button>`);
   card.insertAdjacentHTML("beforeend", `<span class="busy-chip"><span class="spinner"></span>${escapeHtml(t("presets.applying"))}</span>`);
   if (custom) {
-    const del = document.createElement("button");
-    del.type = "button";
-    del.className = "del";
-    del.textContent = "✕";
-    del.title = t("presets.delete", { name: p.name });
-    del.setAttribute("aria-label", del.title);
-    del.onclick = async () => {
-      if (!(await dialog({ title: t("delete.title", { name: p.name }), body: t("delete.body"), ok: t("delete.ok"), danger: true }))) return;
-      state.custom = state.custom.filter((c) => c.id !== p.id);
-      saveCustom();
-      renderPresets(false);
-    };
-    card.append(del);
+    // "⋯" opens the shared #card-menu (outside the card): Rename · Update with current settings · Delete
+    const more = document.createElement("button");
+    more.type = "button";
+    more.className = "del more";
+    more.textContent = "⋯";
+    more.dataset.id = p.id;
+    more.title = t("menu.more", { name: p.name });
+    more.setAttribute("aria-label", more.title);
+    more.setAttribute("aria-haspopup", "menu");
+    more.setAttribute("aria-expanded", "false");
+    more.setAttribute("aria-controls", "card-menu");
+    more.onclick = () => openCardMenu(more, p);
+    card.append(more);
   } else {
     const dup = document.createElement("button");
     dup.type = "button";
@@ -533,20 +781,145 @@ function escapeHtml(s) {
   return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 }
 
+// Applies at once (no confirmation); the toast offers "Undo", which re-applies what the wheel had before.
 async function applyPreset(p, card) {
-  const s = p.settings;
-  const ok = await dialog({
-    title: t("apply.title", { name: p.name }),
-    body: t("apply.body", s),
-    ok: t("apply.ok"),
-  });
-  if (!ok) return;
+  if (card.classList.contains("is-busy")) return;
+  const prev = state.settings ? { ...state.settings } : null;
+  const prevProfile = activeProfile;
   try {
-    const r = await withBusy(card, () => call("apply_settings", { settings: s }, t("apply.toast", { name: p.name })), "is-busy");
+    const r = await withBusy(card, () => call("apply_settings", { settings: p.settings }), "is-busy");
+    setActiveProfile({ id: p.id, name: p.name, settings: { ...r } });
     showSettings(r);
+    const action = prev && !sameSettings(prev, r) ? { label: t("undo.label"), onClick: () => undoApply(prev, prevProfile) } : null;
+    toast(t("apply.toast", { name: p.name }), false, action ? 6000 : 1800, action);
   } catch {
     /* toast already shown */
   }
+  renderPresets(false);
+}
+
+async function undoApply(prev, prevProfile) {
+  toast(t("undo.working"), false, 15000);
+  try {
+    const r = await call("apply_settings", { settings: prev });
+    setActiveProfile(prevProfile);
+    showSettings(r);
+    toast(t("undo.done"));
+  } catch {
+    /* toast already shown */
+  }
+  renderPresets(false);
+}
+
+/* ---- active profile: last profile applied/saved, shown as a chip in Settings ---- */
+const PROFILE_KEY = "w270.profile";
+let activeProfile = (() => {
+  try {
+    const v = JSON.parse(localStorage.getItem(PROFILE_KEY) || "null");
+    return v && v.name && v.settings ? v : null;
+  } catch {
+    return null;
+  }
+})();
+function setActiveProfile(p) {
+  activeProfile = p ? { id: p.id, name: p.name, settings: { ...p.settings } } : null;
+  try {
+    if (activeProfile) localStorage.setItem(PROFILE_KEY, JSON.stringify(activeProfile));
+    else localStorage.removeItem(PROFILE_KEY);
+  } catch {}
+  renderProfileChip();
+}
+function renderProfileChip() {
+  const bar = $("#profile-bar");
+  if (!bar) return;
+  const p = activeProfile;
+  bar.hidden = !p || !state.settings;
+  if (bar.hidden) return;
+  const modified = !sameSettings(p.settings, state.settings);
+  const chip = $("#profile-chip");
+  chip.textContent = t(modified ? "profile.chipModified" : "profile.chip", { name: p.name });
+  chip.classList.toggle("modified", modified);
+  chip.title = modified ? t("profile.modifiedHint") : "";
+}
+
+/* ---- "⋯" menu of custom profile cards ---- */
+let menuFor = null; // { btn, p }
+function openCardMenu(btn, p) {
+  if (menuFor?.btn === btn) return closeCardMenu(true);
+  closeCardMenu(false);
+  const m = $("#card-menu");
+  menuFor = { btn, p };
+  m.setAttribute("aria-label", btn.title);
+  m.hidden = false;
+  const r = btn.getBoundingClientRect();
+  const w = m.offsetWidth, h = m.offsetHeight;
+  m.style.left = Math.max(8, Math.min(r.left, innerWidth - w - 8)) + "px";
+  m.style.top = (r.bottom + 6 + h > innerHeight - 8 ? Math.max(8, r.top - h - 6) : r.bottom + 6) + "px";
+  btn.setAttribute("aria-expanded", "true");
+  btn.closest(".preset")?.classList.add("menu-open");
+  m.querySelector("[role=menuitem]").focus();
+}
+function closeCardMenu(refocus = true) {
+  if (!menuFor) return;
+  const { btn } = menuFor;
+  menuFor = null;
+  $("#card-menu").hidden = true;
+  btn.setAttribute("aria-expanded", "false");
+  btn.closest(".preset")?.classList.remove("menu-open");
+  if (refocus && btn.isConnected) btn.focus();
+}
+{
+  const m = $("#card-menu");
+  m.addEventListener("keydown", (e) => {
+    const items = [...m.querySelectorAll("[role=menuitem]")];
+    const i = items.indexOf(document.activeElement);
+    const to = { ArrowDown: i + 1, ArrowUp: i - 1, Home: 0, End: items.length - 1 }[e.key];
+    if (to !== undefined) {
+      e.preventDefault();
+      items[(to + items.length) % items.length].focus();
+    } else if (e.key === "Escape") {
+      e.preventDefault();
+      closeCardMenu(true);
+    } else if (e.key === "Tab") {
+      closeCardMenu(false);
+    }
+  });
+  m.addEventListener("click", (e) => {
+    const item = e.target.closest("[role=menuitem]");
+    if (!item || !menuFor) return;
+    const { p } = menuFor;
+    closeCardMenu(true);
+    ({ rename: renameCustom, update: updateCustom, delete: deleteCustom })[item.dataset.act]?.(p);
+  });
+  document.addEventListener("pointerdown", (e) => menuFor && !m.contains(e.target) && !menuFor.btn.contains(e.target) && closeCardMenu(false));
+  addEventListener("resize", () => closeCardMenu(false));
+  addEventListener("scroll", () => closeCardMenu(false), true);
+}
+
+async function renameCustom(p) {
+  const name = await dialog({ title: t("rename.title"), input: p.name, placeholder: t("save.placeholder"), ok: t("rename.ok") });
+  if (!name || name === p.name) return;
+  p.name = name;
+  saveCustom();
+  if (activeProfile?.id === p.id) setActiveProfile({ ...activeProfile, name });
+  renderPresets(false);
+}
+
+async function updateCustom(p) {
+  if (!state.settings) return;
+  const ok = await dialog({ title: t("update.title", { name: p.name }), body: t("update.body", state.settings), ok: t("update.ok") });
+  if (!ok) return;
+  p.settings = { ...state.settings };
+  saveCustom();
+  setActiveProfile(p);
+  toast(t("update.toast", { name: p.name }));
+  renderPresets(false);
+}
+
+async function deleteCustom(p) {
+  if (!(await dialog({ title: t("delete.title", { name: p.name }), body: t("delete.body"), ok: t("delete.ok"), danger: true }))) return;
+  state.custom = state.custom.filter((c) => c.id !== p.id);
+  saveCustom();
   renderPresets(false);
 }
 
@@ -567,6 +940,8 @@ async function renderPresets(load = true) {
     g.querySelector("button").onclick = () => renderPresets(true);
   }
   $("#preset-source").textContent = SOURCE_KEYS[state.presetSource] ? t(SOURCE_KEYS[state.presetSource]) : state.presetSource;
+  if (SOURCE_KEYS[state.presetSource]) $("#preset-source").dataset.tip = "tip." + SOURCE_KEYS[state.presetSource];
+  else delete $("#preset-source").dataset.tip;
 }
 
 /* ============================ Pedal curves ============================ */
@@ -582,6 +957,17 @@ const CURVE_PRESETS = {
   "curve.aggressive": [[0, 0], [1365, 36000], [2730, 56000], [4095, 65535]],
   "curve.deadzone": [[205, 0], [1433, 21845], [2730, 43690], [4095, 65535]],
 };
+// plot is 0..100 in SVG units; the extra room on the left/bottom holds the axis labels
+const CURVE_VB = [-13, -4, 117, 117]; // x, y, w, h (square: the SVG has aspect-ratio 1)
+const curveDirty = (i) => JSON.stringify(state.curves[i]) !== JSON.stringify(state.savedCurves[i]);
+// dot on the Pedals tab while any curve has unsaved changes
+function updatePedalsDot() {
+  const tab = $("#tabbtn-pedals");
+  const dirty = state.curves.some((_, i) => curveDirty(i));
+  tab.classList.toggle("pending", dirty);
+  if (dirty) tab.setAttribute("aria-description", t("curve.unsavedTab"));
+  else tab.removeAttribute("aria-description");
+}
 
 function renderPedals() {
   const grid = $("#pedal-grid");
@@ -591,7 +977,7 @@ function renderPedals() {
     const card = document.createElement("div");
     card.className = "card pedal-card";
     card.innerHTML = `<div class="card-head"><h2></h2><span class="unsaved" hidden></span></div>
-      <svg class="curve" viewBox="-4 -4 108 108" role="group"></svg><div class="pedal-actions"></div>`;
+      <svg class="curve" viewBox="${CURVE_VB.join(" ")}" role="group"></svg><div class="pedal-actions"></div>`;
     card.querySelector("h2").textContent = pedName;
     card.querySelector(".unsaved").textContent = t("curve.unsaved");
     const svg = card.querySelector("svg");
@@ -602,12 +988,26 @@ function renderPedals() {
       b.type = "button";
       b.className = "btn ghost";
       b.textContent = t(key);
+      // hover/focus description; clicking still applies the curve
+      if (key !== "curve.linear") Object.assign(b.dataset, { tip: "tip." + key, tipMode: "hover" });
       b.onclick = () => {
         state.curves[i] = pts.map((p) => [...p]);
         draw();
       };
       actions.append(b);
     }
+    const discard = document.createElement("button");
+    discard.type = "button";
+    discard.className = "btn ghost discard";
+    discard.hidden = true;
+    discard.textContent = t("curve.discard");
+    discard.setAttribute("aria-label", t("curve.discardLabel", { pedal: pedName }));
+    discard.onclick = () => {
+      state.curves[i] = state.savedCurves[i].map((p) => [...p]);
+      draw();
+      save.focus(); // the button hides itself; keep focus in this card
+    };
+    actions.append(discard);
     const save = document.createElement("button");
     save.type = "button";
     save.className = "btn primary";
@@ -635,6 +1035,14 @@ function renderPedals() {
       const focusedK = svg.contains(document.activeElement) ? document.activeElement.dataset.k : undefined;
       let html = "";
       for (let g = 0; g <= 100; g += 25) html += `<path class="grid" d="M${g} 0V100M0 ${g}H100"/>`;
+      html += `<g class="axis" aria-hidden="true">
+        <text x="0" y="104.5" dominant-baseline="hanging">0</text>
+        <text x="100" y="104.5" text-anchor="end" dominant-baseline="hanging">100</text>
+        <text x="50" y="104.5" text-anchor="middle" dominant-baseline="hanging" class="axis-title">${escapeHtml(t("curve.axisX"))}</text>
+        <text x="-4.5" y="100" text-anchor="end">0</text>
+        <text x="-4.5" y="0" text-anchor="end" dominant-baseline="hanging">100</text>
+        <text transform="translate(-9.5 50) rotate(-90)" text-anchor="middle" class="axis-title">${escapeHtml(t("curve.axisY"))}</text>
+      </g>`;
       html += `<polyline class="line" stroke="${ped.color}" points="0,100 ${c.map((p) => toSvg(p).join(",")).join(" ")} 100,${toSvg(c[3])[1]}"/>`;
       c.forEach((p, k) => {
         const [x, y] = toSvg(p);
@@ -644,8 +1052,10 @@ function renderPedals() {
       });
       svg.innerHTML = html;
       if (focusedK !== undefined) svg.querySelector(`[data-k="${focusedK}"]`)?.focus();
-      const dirty = JSON.stringify(c) !== JSON.stringify(state.savedCurves[i]);
+      const dirty = curveDirty(i);
       card.querySelector(".unsaved").hidden = !dirty;
+      discard.hidden = !dirty;
+      updatePedalsDot();
     }
     // move point k to (x, y) in 0..100 SVG units, keeping x order between neighbours
     function movePoint(k, x, y) {
@@ -667,7 +1077,8 @@ function renderPedals() {
     svg.addEventListener("pointermove", (e) => {
       if (drag === null) return;
       const r = svg.getBoundingClientRect();
-      movePoint(drag, ((e.clientX - r.left) / r.width) * 108 - 4, ((e.clientY - r.top) / r.height) * 108 - 4);
+      const [vx, vy, vw, vh] = CURVE_VB;
+      movePoint(drag, ((e.clientX - r.left) / r.width) * vw + vx, ((e.clientY - r.top) / r.height) * vh + vy);
     });
     const endDrag = () => (drag = null);
     svg.addEventListener("pointerup", endDrag);
@@ -709,7 +1120,7 @@ async function startLive() {
     // user left the tab (or the wheel disconnected) while we were waiting for the reply
     if (currentTab !== "live" || !state.info) await stopLive();
   } catch (e) {
-    toast(t("live.error", { err: e }), true);
+    toast(t("live.error", { err: errMsg(e) }), true);
   }
 }
 async function stopLive() {
@@ -746,23 +1157,46 @@ I18N.onChange(() => {
   $$("input[type=range]").forEach(setRangeFill);
   $("#gear-now").textContent = gearLabel(lastGear);
   setSimStatus(...simStatus);
+  renderLast();
+  renderProfileChip();
   if (state.info) {
     renderPedals();
     renderPresets(false);
   }
 });
 
+/* ============================ About ============================ */
+// #btn-about lives in the Appearance menu, which may be built later: delegate from document
+document.addEventListener("click", (e) => e.target.closest?.("#btn-about") && openAbout());
+async function openAbout() {
+  const d = $("#dlg-about");
+  const ver = $("#about-version");
+  ver.textContent = DEMO ? t("about.demoVersion") : "";
+  if (!d.open) d.showModal();
+  $("#about-close").focus();
+  if (!DEMO) {
+    try {
+      ver.textContent = t("about.version", { v: await TAURI.app.getVersion() });
+    } catch {
+      ver.textContent = "";
+    }
+  }
+}
+
 /* ============================ Boot ============================ */
 renderConn();
+renderLast();
 loadPresets();
 if (DEMO) {
   // e.g. index.html#demo=presets&lang=pt-BR&theme=light → auto-connect and open that tab (handy for screenshots)
   const m = location.hash.match(/demo=(\w+)/);
   const lang = location.hash.match(/[#&]lang=([\w-]+)/);
   const theme = location.hash.match(/[#&]theme=(dark|light)/);
+  const skin = location.hash.match(/[#&]skin=(classic|lilac)/);
   if (lang) I18N.setLang(lang[1], { persist: false });
   if (theme) document.documentElement.dataset.theme = theme[1];
-  if (m || lang || theme) document.documentElement.classList.add("no-anim");
+  if (skin) document.documentElement.dataset.skin = skin[1];
+  if (m || lang || theme || skin) document.documentElement.classList.add("no-anim");
   if (m) {
     // headless screenshots fire at the load event: start the preset photos now so the load event waits for them
     invoke("load_presets").then((r) => r.presets.forEach((p) => p.image && (new Image().src = p.image)));
@@ -796,9 +1230,13 @@ async function demoInvoke(cmd, args = {}) {
   switch (cmd) {
     case "scan":
       await wait(900);
+      if (/[#&]noscan/.test(location.hash)) return []; // e.g. index.html#noscan → "can't find your wheel?" flow
+      window.__demoSeen = true;
       return [{ id: "9C:7F:64:12:34:56", name: "FFB WHEEL PCYES W270", rssi: -52 }];
     case "connect":
       await wait(600);
+      // like the real backend on a fresh start: a remembered id is unknown until a scan has seen it
+      if (args.id && args.id !== "demo" && !window.__demoSeen) throw "Wheel not found — please scan again";
       return { name: "FFB WHEEL PCYES W270", state: { mode: 1, firmware: 0x48, pedals: 2, shifter: 26, angle_mode: 20 }, settings: { ...d }, curves: [lin, lin, lin] };
     case "set_angle": await wait(400); d.angle = args.angle; return;
     case "set_ffb": await wait(400); Object.assign(d, args); return;
@@ -814,7 +1252,7 @@ async function demoInvoke(cmd, args = {}) {
       return { presets: x.status === 200 ? JSON.parse(x.responseText) : [], source: "bundled" };
     }
     case "sim_start": await wait(300); return;
-    case "sim_effect": case "sim_kick": case "sim_stop": return;
+    case "sim_effect": case "sim_kick": case "sim_strength": case "sim_stop": return;
     case "test_mode":
       clearInterval(window.__demoT);
       if (args.on) {

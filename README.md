@@ -54,6 +54,8 @@ without the script.
   as a starting point
 - **Pedal curves** (throttle, brake and clutch), with presets and drag-the-points editing
 - **Live test**: wheel, pedals, H-shifter and buttons in real time
+- **Simulation**: feel the force settings without opening a game (effects sent over USB, adjustable intensity; an approximation, since every game sends its own effects)
+- **Appearance**: Lilac (default) and Classic skins, light/dark/system theme, with explanations on hover for every setting
 - **Languages**: English (default) and Brazilian Portuguese, switchable on the fly. Adding another
   one is just a new dictionary in `app/src/i18n.js`
 - **Linux**: full FFB with the `hid-universal-pidff` driver, and no axis deadzone

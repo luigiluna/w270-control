@@ -1,6 +1,6 @@
 [package]
 name = "w270-control"
-version = "0.1.0"
+version = "1.0.0"
 description = "Open-source configurator for the PCYES W270 (Lite Star FFB WHEEL) racing wheel"
 edition = "2021"
 license = "GPL-3.0-or-later"

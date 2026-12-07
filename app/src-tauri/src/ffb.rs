@@ -2,8 +2,8 @@
 //!
 //! The spring/damper/friction/inertia values set over BLE are gains for the effects a game sends;
 //! with no game running there is nothing for them to scale. This module plays the game's part:
-//! it opens the wheel's joystick interface and creates standard PID effects at full strength,
-//! so what you feel is exactly what the wheel's settings let through.
+//! it opens the wheel's joystick interface and creates standard PID effects at an adjustable
+//! intensity (like a game's own FFB strength), and the wheel's settings then scale them.
 //!
 //! Report layouts come from the interface 0 descriptor (docs/descriptors/if0_raw.bin).
 
@@ -50,8 +50,10 @@ const INFINITE: u16 = 0xffff;
 /// PID direction 0..255 for a full turn: 64 = 90°, the X axis (the only axis with a motor).
 const DIR_X: u8 = 64;
 const KICK_MS: u16 = 400;
-const KICK_FORCE: i16 = 7000; // of 10000
-const VIBRATION: u16 = 3500; // of 10000
+// Full-scale amounts (of 10000), multiplied by the simulation's intensity
+const CONDITION: i32 = 10000;
+const KICK_FORCE: i32 = 7000;
+const VIBRATION: i32 = 3500;
 const VIBRATION_PERIOD_MS: u32 = 60;
 
 #[derive(Deserialize, Clone, Copy, PartialEq, Eq, Debug)]
@@ -73,6 +75,13 @@ pub struct Sim {
     kick: u8,
     /// Used only if the wheel doesn't answer the Block Load request
     next_block: u8,
+    /// 0..100: how hard the simulated "game" asks, before the wheel's own settings apply
+    strength: u8,
+}
+
+/// `full` scaled by `pct` percent
+fn scaled(full: i32, pct: u8) -> i32 {
+    full * i32::from(pct.min(100)) / 100
 }
 
 fn io<E: std::fmt::Display>(e: E) -> String {
@@ -81,7 +90,7 @@ fn io<E: std::fmt::Display>(e: E) -> String {
 
 impl Sim {
     /// Opens the wheel on USB, creates every effect and starts the `enabled` ones.
-    pub fn start(enabled: &[Fx]) -> Res<Sim> {
+    pub fn start(enabled: &[Fx], strength: u8) -> Res<Sim> {
         let api = HidApi::new().map_err(io)?;
         // The joystick top-level collection holds the PID reports (interface 1 is keyboard/mouse).
         let info = api
@@ -90,7 +99,7 @@ impl Sim {
             .or_else(|| api.device_list().find(|d| d.vendor_id() == VID && d.interface_number() == 0))
             .ok_or_else(|| NOT_FOUND.to_string())?;
         let dev = info.open_device(&api).map_err(io)?;
-        let mut sim = Sim { dev, blocks: [0; 5], kick: 0, next_block: 0 };
+        let mut sim = Sim { dev, blocks: [0; 5], kick: 0, next_block: 0, strength: strength.min(100) };
 
         sim.write(&[R_DEVICE_CONTROL, DC_RESET])?;
         std::thread::sleep(Duration::from_millis(30));
@@ -106,13 +115,9 @@ impl Sim {
                 Fx::Vibration => T_SINE,
             };
             let b = sim.create(ty)?;
-            if *fx == Fx::Vibration {
-                sim.set_periodic(b, VIBRATION, VIBRATION_PERIOD_MS)?;
-            } else {
-                sim.set_condition(b)?;
-            }
-            sim.set_effect(b, ty, INFINITE)?;
             sim.blocks[i] = b;
+            sim.set_params(*fx, b)?;
+            sim.set_effect(b, ty, INFINITE)?;
         }
         sim.kick = sim.create(T_CONSTANT)?;
         sim.set_constant(sim.kick, 0)?;
@@ -124,6 +129,23 @@ impl Sim {
         Ok(sim)
     }
 
+    /// Changes the intensity live: running effects pick up the new parameters right away.
+    pub fn set_strength(&mut self, pct: u8) -> Res<()> {
+        self.strength = pct.min(100);
+        for (fx, b) in ALL.iter().zip(self.blocks) {
+            self.set_params(*fx, b)?;
+        }
+        Ok(())
+    }
+
+    fn set_params(&self, fx: Fx, block: u8) -> Res<()> {
+        if fx == Fx::Vibration {
+            self.set_periodic(block, scaled(VIBRATION, self.strength) as u16, VIBRATION_PERIOD_MS)
+        } else {
+            self.set_condition(block, scaled(CONDITION, self.strength) as i16)
+        }
+    }
+
     pub fn set(&mut self, fx: Fx, on: bool) -> Res<()> {
         let i = ALL.iter().position(|f| *f == fx).unwrap_or(0);
         self.write(&[R_EFFECT_OP, self.blocks[i], if on { OP_START } else { OP_STOP }, 1])
@@ -132,7 +154,8 @@ impl Sim {
     /// A short constant push: dir > 0 to the right, dir < 0 to the left.
     /// Follows the PID/DirectInput convention (positive magnitude at 90° pushes left).
     pub fn kick(&mut self, dir: i8) -> Res<()> {
-        let mag = if dir > 0 { -KICK_FORCE } else { KICK_FORCE };
+        let force = scaled(KICK_FORCE, self.strength) as i16;
+        let mag = if dir > 0 { -force } else { force };
         self.set_constant(self.kick, mag)?;
         self.write(&[R_EFFECT_OP, self.kick, OP_START, 1])
     }
@@ -176,13 +199,14 @@ impl Sim {
         self.write(&r)
     }
 
-    /// Full-strength, centered, no dead band: the wheel's own setting decides how much is felt.
-    fn set_condition(&self, block: u8) -> Res<()> {
+    /// Centered, no dead band, coefficient and saturation both `amount` (0..10000).
+    /// The wheel's own setting for the effect then scales what is felt.
+    fn set_condition(&self, block: u8, amount: i16) -> Res<()> {
         let mut r = vec![R_SET_CONDITION, block, 0];
-        for v in [0i16, 10000, 10000] {
+        for v in [0i16, amount, amount] {
             r.extend_from_slice(&v.to_le_bytes()); // center, positive and negative coefficient
         }
-        for v in [10000u16, 10000, 0] {
+        for v in [amount as u16, amount as u16, 0] {
             r.extend_from_slice(&v.to_le_bytes()); // positive and negative saturation, dead band
         }
         self.write(&r)
